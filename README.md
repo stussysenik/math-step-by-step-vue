@@ -10,7 +10,7 @@ and `~/Desktop/math-step-by-step/docs/BRIEF.md` (the owner's original words).
 ## Layout
 
 ```
-apps/engine     Python FastAPI verification core — SymPy, Z3, Pint, SciPy, mpmath
+apps/engine     Python FastAPI verification core — SymPy, Pydantic, FastAPI
 apps/api        Hono API — Drizzle/Turso events, learner folds, engine proxy
 apps/web        Vue 3 + TypeScript + Vite — solver, reader, practice, study state
 packages/       shared TypeScript contracts
