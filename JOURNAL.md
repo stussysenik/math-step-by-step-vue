@@ -68,3 +68,12 @@ Created private repo `stussysenik/math-step-by-step-vue` and pushed `main` with
 `git ls-remote origin refs/heads/main` →
 `6630da023cb3aad2cca554ecba7c2bfacd68fce4`, matching local `git rev-parse main`.
 No PR opened — the owner authorized the push only.
+
+## 2026-11-27 — devtools connected (supersedes the "pending" note above)
+
+`opencode mcp list` still reported chrome-devtools `failed: Request timed out`
+after reload. The package itself starts — `npx -y chrome-devtools-mcp@latest
+--help` printed its options — so the hang was the default headful Chrome launch
+in this shell. Added `--headless` to the command args in
+`~/.config/opencode/opencode.json`, reloaded, and `opencode mcp list` now
+reports `✓ chrome-devtools connected` with 33 tools available.
