@@ -1,0 +1,8 @@
+{
+  "name": "engine",
+  "private": true,
+  "scripts": {
+    "dev": "PYTHONPATH=src uv run uvicorn app:app --host 127.0.0.1 --port 8787 --reload",
+    "test": "uv run --extra dev pytest -q"
+  }
+}

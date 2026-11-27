@@ -1,0 +1,189 @@
+[
+  {
+    "id": "lin-01",
+    "topic": "Linear equations · one step",
+    "statement": "3*x + 5 = 11",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/01", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": [],
+    "next": ["lin-02", "lin-04"]
+  },
+  {
+    "id": "lin-02",
+    "topic": "Linear equations · combine terms",
+    "statement": "2*x - 7 = 9",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/02", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": ["lin-01"],
+    "next": ["lin-03"]
+  },
+  {
+    "id": "lin-03",
+    "topic": "Linear equations · variables both sides",
+    "statement": "5*x + 2 = 3*x + 10",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/03", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": ["lin-02"],
+    "next": ["quad-01"]
+  },
+  {
+    "id": "lin-04",
+    "topic": "Linear equations · negative constants",
+    "statement": "4*x + 3 = -5",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/04", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": ["lin-01"],
+    "next": []
+  },
+  {
+    "id": "rat-01",
+    "topic": "Rational coefficients",
+    "statement": "x/2 + 1 = 5",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/05", "license": "CC0" },
+    "concepts": ["rational-arithmetic"],
+    "requires": ["lin-01"],
+    "next": []
+  },
+  {
+    "id": "quad-01",
+    "topic": "Quadratic equations · factorable",
+    "statement": "x**2 - 5*x + 6 = 0",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/06", "license": "CC0" },
+    "concepts": ["quadratics", "polynomial-factorization"],
+    "requires": ["lin-03"],
+    "next": ["quad-02", "cub-01"]
+  },
+  {
+    "id": "quad-02",
+    "topic": "Quadratic equations · difference of squares",
+    "statement": "x**2 - 4 = 0",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/07", "license": "CC0" },
+    "concepts": ["quadratics"],
+    "requires": ["quad-01"],
+    "next": []
+  },
+  {
+    "id": "cub-01",
+    "topic": "Cubic equations · integer roots",
+    "statement": "x**3 - 6*x**2 + 11*x - 6 = 0",
+    "section": null,
+    "domain": "algebra",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/08", "license": "CC0" },
+    "concepts": ["polynomials", "polynomial-factorization"],
+    "requires": ["quad-01"],
+    "next": []
+  },
+  {
+    "id": "ode-11-01",
+    "topic": "Basic concepts · integrate a polynomial slope",
+    "statement": "y' = 3*x**2",
+    "section": "1.1",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/09", "license": "CC0" },
+    "concepts": ["direct-integration"],
+    "requires": [],
+    "next": ["ode-11-02"]
+  },
+  {
+    "id": "ode-11-02",
+    "topic": "Basic concepts · trigonometric slope",
+    "statement": "y' = cos(x)",
+    "section": "1.1",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/10", "license": "CC0" },
+    "concepts": ["direct-integration"],
+    "requires": ["ode-11-01"],
+    "next": ["ode-11-03"]
+  },
+  {
+    "id": "ode-11-03",
+    "topic": "Basic concepts · logarithmic slope",
+    "statement": "y' = 1/x",
+    "section": "1.1",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/11", "license": "CC0" },
+    "concepts": ["direct-integration"],
+    "requires": ["ode-11-02"],
+    "next": []
+  },
+  {
+    "id": "ode-13-01",
+    "topic": "Separable · exponential growth",
+    "statement": "y' = x*y",
+    "section": "1.3",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/12", "license": "CC0" },
+    "concepts": ["separable-equations"],
+    "requires": ["ode-11-01"],
+    "next": ["ode-13-02"]
+  },
+  {
+    "id": "ode-13-02",
+    "topic": "Separable · logistic shape",
+    "statement": "y' = y**2",
+    "section": "1.3",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/13", "license": "CC0" },
+    "concepts": ["separable-equations"],
+    "requires": ["ode-13-01"],
+    "next": ["ode-13-03"]
+  },
+  {
+    "id": "ode-13-03",
+    "topic": "Separable · homogeneous ratio",
+    "statement": "y' = y/x",
+    "section": "1.3",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/14", "license": "CC0" },
+    "concepts": ["separable-equations"],
+    "requires": ["ode-13-02"],
+    "next": []
+  },
+  {
+    "id": "ode-15-01",
+    "topic": "Linear · integrating factor",
+    "statement": "y' + y = x",
+    "section": "1.5",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/15", "license": "CC0" },
+    "concepts": ["linear-first-order"],
+    "requires": ["ode-13-01"],
+    "next": ["ode-15-02"]
+  },
+  {
+    "id": "ode-15-02",
+    "topic": "Linear · constant forcing",
+    "statement": "y' + 2*y = 4",
+    "section": "1.5",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/16", "license": "CC0" },
+    "concepts": ["linear-first-order"],
+    "requires": ["ode-15-01"],
+    "next": ["ode-15-03"]
+  },
+  {
+    "id": "ode-15-03",
+    "topic": "Linear · pure exponential decay",
+    "statement": "y' - y = 0",
+    "section": "1.5",
+    "domain": "ode",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/17", "license": "CC0" },
+    "concepts": ["linear-first-order"],
+    "requires": ["ode-15-02"],
+    "next": []
+  }
+]
