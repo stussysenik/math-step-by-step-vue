@@ -36,3 +36,27 @@ all four routes with HTTP 200. Browser-level visual verification was not run —
 no browser MCP is connected in this session; HTTP and build evidence only.
 
 Git cadence applied: local commits only. No push or PR without owner yes.
+
+## 2026-11-27 — visual verification and devtools (supersedes the "not run" note above)
+
+The earlier note saying browser verification was not run is superseded. Google
+Chrome is installed at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`,
+so headless screenshots were captured for all four routes with
+`--headless --virtual-time-budget=4000 --window-size=1440,900`, saved under the
+opencode temp dir at `mss-shots/`. Solver rendered `3*x + 5 = 11` → `2` with 4
+verified steps and badges; library rendered 17 problems with the topic filter;
+reader and study showed honest empty states with no fake success. Fresh
+`pnpm verify` exit 0 on the exact tree about to be published.
+
+Owner asked for devtools on by default. `~/.config/opencode/opencode.json` had no
+chrome-devtools MCP entry; the global mandate lists it as connected but the config
+did not. Added `chrome-devtools` as a local MCP with
+`["npx","-y","chrome-devtools-mcp@latest"]` and `enabled: true`, backed up the old
+config to `opencode.json.bak-2026-11-27-devtools`. `opencode reload` ran;
+`opencode mcp list` reports it `pending` while npx fetches, so the tools land in
+a fresh session. The config repo had unrelated owner changes (a deleted rules doc
+and untracked backups); only `opencode.json` was touched.
+
+Owner authorized the push in this turn and chose a new private repo over the
+existing `stussysenik/math-step-by-step`, which holds the original Python/Expo app
+with unrelated history and would require a destructive force-push.
