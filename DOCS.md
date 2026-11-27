@@ -13,7 +13,8 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Web serves all four routes on `127.0.0.1:5180` (HTTP 200 each)
 - Visual check done: headless Chrome screenshots of all four routes; solver shows `3*x + 5 = 11` → `2`, 4 verified steps
 - Owner chose a new private repo for the push; original `math-step-by-step` stays untouched
-- Pushed `main` to `stussysenik/math-step-by-step-vue` (private); remote tip `6630da0` matches local
+- Pushed `main` to `stussysenik/math-step-by-step-vue` (private); remote tip `a54186a` matches local
+- Vue DevTools on by default in dev — `vite-plugin-vue-devtools@8.2.1`, toggled with Option+Shift+D
 
 ## Tasks
 
@@ -23,4 +24,5 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - 2026-11-27 — done — Slice 3: Vue web surface against the Hono contract — `vue-tsc --noEmit` + `vite build` exit 0
 - 2026-11-27 — done — Slice 4: full verify, smoke test, README sync — `pnpm verify` green; web routes 200
 - 2026-11-27 — done — Slice 5: visual verification — headless Chrome, four routes, real and empty states
-- 2026-11-27 — opened — Slice 6: create private remote and push `main`; verify with `git ls-remote`
+- 2026-11-27 — done — Slice 6: create private remote and push `main` — `git ls-remote` matched local tip
+- 2026-11-27 — done — Slice 7: Vue DevTools by default in dev — `pnpm verify` exit 0; `/@id/virtual:vue-devtools-path:overlay.js` served

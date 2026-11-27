@@ -77,3 +77,17 @@ after reload. The package itself starts — `npx -y chrome-devtools-mcp@latest
 in this shell. Added `--headless` to the command args in
 `~/.config/opencode/opencode.json`, reloaded, and `opencode mcp list` now
 reports `✓ chrome-devtools connected` with 33 tools available.
+
+## 2026-11-27 — Vue DevTools by default
+
+Owner asked for Vue DevTools, not only the browser MCP. Context7 (`/vuejs/devtools`)
+pins the version split: v9 needs Vite 8.3+, this repo is on Vite 7.3.8, so
+`vite-plugin-vue-devtools@8` is the correct line (installed 8.2.1). Added it to
+`apps/web/package.json` and registered `vueDevTools()` after `vue()` in
+`apps/web/vite.config.ts`; no `devtools` config block applies before v9.
+
+Verified with `pnpm verify` exit 0 (3 typechecks, web build, 68 engine tests)
+and a live dev server: the served HTML carries
+`/@id/virtual:vue-devtools-path:overlay.js`, and Vite prints both the
+`/__devtools__/` window URL and the Option+Shift+D toggle. The plugin is
+dev-server only, so the production bundle is unchanged.
