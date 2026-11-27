@@ -60,3 +60,11 @@ and untracked backups); only `opencode.json` was touched.
 Owner authorized the push in this turn and chose a new private repo over the
 existing `stussysenik/math-step-by-step`, which holds the original Python/Expo app
 with unrelated history and would require a destructive force-push.
+
+## 2026-11-27 — remote published
+
+Created private repo `stussysenik/math-step-by-step-vue` and pushed `main` with
+`git push -u origin main`. Pre-push hooks passed. Verified with
+`git ls-remote origin refs/heads/main` →
+`6630da023cb3aad2cca554ecba7c2bfacd68fce4`, matching local `git rev-parse main`.
+No PR opened — the owner authorized the push only.

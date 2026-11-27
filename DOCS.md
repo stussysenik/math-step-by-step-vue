@@ -13,7 +13,7 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Web serves all four routes on `127.0.0.1:5180` (HTTP 200 each)
 - Visual check done: headless Chrome screenshots of all four routes; solver shows `3*x + 5 = 11` → `2`, 4 verified steps
 - Owner chose a new private repo for the push; original `math-step-by-step` stays untouched
-- Next: verify the remote tip with `git ls-remote` after push
+- Pushed `main` to `stussysenik/math-step-by-step-vue` (private); remote tip `6630da0` matches local
 
 ## Tasks
 
