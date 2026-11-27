@@ -69,11 +69,11 @@ function onReset(): void {
 .topbar {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--space-5);
   height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-bottom: 1px solid var(--hairline);
-  background: var(--bg);
+  background: var(--paper);
   flex: none;
 }
 
@@ -81,7 +81,7 @@ function onReset(): void {
   display: flex;
   align-items: center;
   gap: var(--gutter);
-  font-size: var(--chrome);
+  font-size: var(--text-chrome);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -91,7 +91,7 @@ function onReset(): void {
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 14px;
@@ -99,7 +99,7 @@ function onReset(): void {
 
 .tabs {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
   flex: 1;
 }
 
@@ -107,21 +107,21 @@ function onReset(): void {
   display: inline-flex;
   align-items: center;
   height: var(--row);
-  padding: 0 10px;
-  border-radius: var(--radius);
-  color: var(--secondary);
-  font-size: var(--chrome);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--ink-secondary);
+  font-size: var(--text-chrome);
   text-decoration: none;
 }
 
 .tab:hover {
   background: var(--surface);
-  color: var(--label);
+  color: var(--ink);
 }
 
 .tab-active {
   background: var(--surface);
-  color: var(--label);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -132,17 +132,17 @@ function onReset(): void {
 
 .chip {
   height: var(--row);
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--secondary);
-  font-size: var(--micro);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink-secondary);
+  font-size: var(--text-micro);
 }
 
 .chip:hover {
   border-color: var(--accent);
-  color: var(--label);
+  color: var(--ink);
 }
 
 .view {

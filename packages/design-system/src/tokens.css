@@ -1,0 +1,135 @@
+/* Portable design tokens. Values live here; names live in index.ts. */
+:root {
+  color-scheme: light;
+
+  /* 4pt spacing — every step is a multiple of --grid-unit */
+  --grid-unit: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* semantic spacing */
+  --tight: var(--space-1);
+  --gutter: var(--space-2);
+  --gap: var(--space-2);
+  --stage-gutter: var(--space-4);
+  --row: var(--space-5);
+
+  /* layout grid */
+  --grid-columns: 12;
+  --grid-gap: var(--space-4);
+  --layout-max: 1440px;
+  --rail: 280px;
+  --state: 220px;
+
+  /* type — leading lands on the 4px baseline */
+  --text-micro: 11px;
+  --text-chrome: 12px;
+  --text-body: 14px;
+  --text-lead: 20px;
+  --text-display: 28px;
+  --leading-micro: 16px;
+  --leading-chrome: 16px;
+  --leading-body: 20px;
+  --leading-lead: 28px;
+  --leading-display: 36px;
+
+  /* shape */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --line: 1px;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* depth */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-backdrop: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  /* palette — each value declared once, switched by the aliases below */
+  --paper-light: oklch(0.945 0.012 85);
+  --paper-dark: oklch(0.18 0.012 80);
+  --surface-light: oklch(0.925 0.011 85);
+  --surface-dark: oklch(0.22 0.012 80);
+  --raised-light: oklch(0.965 0.009 85);
+  --raised-dark: oklch(0.26 0.012 80);
+  --ink-light: oklch(0.225 0.012 70);
+  --ink-dark: oklch(0.92 0.01 85);
+  --ink-secondary-light: oklch(0.52 0.014 80);
+  --ink-secondary-dark: oklch(0.7 0.015 85);
+  --hairline-light: oklch(0.86 0.008 85);
+  --hairline-dark: oklch(0.32 0.012 80);
+  --accent-light: oklch(0.45 0.055 230);
+  --accent-dark: oklch(0.72 0.07 230);
+  --accent-soft-light: oklch(0.93 0.024 230);
+  --accent-soft-dark: oklch(0.27 0.035 230);
+  --verified-light: oklch(0.52 0.09 150);
+  --verified-dark: oklch(0.78 0.1 150);
+  --verified-soft-light: oklch(0.94 0.03 150);
+  --verified-soft-dark: oklch(0.27 0.045 150);
+  --refused-light: oklch(0.53 0.12 30);
+  --refused-dark: oklch(0.76 0.11 30);
+  --refused-soft-light: oklch(0.94 0.034 30);
+  --refused-soft-dark: oklch(0.27 0.045 30);
+
+  --paper: var(--paper-light);
+  --surface: var(--surface-light);
+  --raised: var(--raised-light);
+  --ink: var(--ink-light);
+  --ink-secondary: var(--ink-secondary-light);
+  --hairline: var(--hairline-light);
+  --accent: var(--accent-light);
+  --accent-soft: var(--accent-soft-light);
+  --verified: var(--verified-light);
+  --verified-soft: var(--verified-soft-light);
+  --refused: var(--refused-light);
+  --refused-soft: var(--refused-soft-light);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--paper-dark);
+  --surface: var(--surface-dark);
+  --raised: var(--raised-dark);
+  --ink: var(--ink-dark);
+  --ink-secondary: var(--ink-secondary-dark);
+  --hairline: var(--hairline-dark);
+  --accent: var(--accent-dark);
+  --accent-soft: var(--accent-soft-dark);
+  --verified: var(--verified-dark);
+  --verified-soft: var(--verified-soft-dark);
+  --refused: var(--refused-dark);
+  --refused-soft: var(--refused-soft-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: var(--paper-dark);
+    --surface: var(--surface-dark);
+    --raised: var(--raised-dark);
+    --ink: var(--ink-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --hairline: var(--hairline-dark);
+    --accent: var(--accent-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --verified: var(--verified-dark);
+    --verified-soft: var(--verified-soft-dark);
+    --refused: var(--refused-dark);
+    --refused-soft: var(--refused-soft-dark);
+  }
+}

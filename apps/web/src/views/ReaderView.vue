@@ -263,17 +263,17 @@ onMounted(() => {
 .reader {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--state);
-  gap: 16px;
+  gap: var(--space-4);
   max-width: 1440px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-4);
   align-items: start;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -292,17 +292,17 @@ onMounted(() => {
 }
 
 .count {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .message {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
 }
 
 .message.error {
-  color: var(--danger);
+  color: var(--refused);
 }
 
 .retry,
@@ -312,10 +312,10 @@ onMounted(() => {
   height: var(--row);
   padding: 0 var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-chrome);
 }
 
 .import {
@@ -331,7 +331,7 @@ onMounted(() => {
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   max-height: 220px;
   overflow: auto;
 }
@@ -343,12 +343,12 @@ onMounted(() => {
   justify-content: space-between;
   gap: var(--gutter);
   min-height: var(--row);
-  padding: 2px var(--gutter);
+  padding: var(--space-1) var(--gutter);
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--label);
-  font-size: var(--chrome);
+  color: var(--ink);
+  font-size: var(--text-chrome);
   text-align: left;
 }
 
@@ -364,19 +364,19 @@ onMounted(() => {
 }
 
 .small {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .hit {
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .snippet {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -388,9 +388,9 @@ onMounted(() => {
   height: var(--row);
   padding: 0 var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  font-size: var(--text-chrome);
 }
 
 .work {
@@ -402,17 +402,17 @@ onMounted(() => {
 
 .modes {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .mode {
   height: var(--row);
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--secondary);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink-secondary);
+  font-size: var(--text-chrome);
 }
 
 .mode.active {
@@ -423,16 +423,16 @@ onMounted(() => {
 
 .page {
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--surface);
-  padding: 16px;
+  padding: var(--space-4);
   min-height: 240px;
 }
 
 .page-text {
   margin: 0;
   white-space: pre-wrap;
-  font-size: var(--body);
+  font-size: var(--text-body);
   line-height: 1.7;
 }
 
@@ -448,7 +448,7 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--gutter);
   border-left: 1px solid var(--hairline);
-  padding-left: 12px;
+  padding-left: var(--space-3);
 }
 
 .pager {
@@ -465,11 +465,11 @@ onMounted(() => {
 }
 
 .value {
-  font-size: var(--body);
+  font-size: var(--text-body);
 }
 
 .footer {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   text-align: right;
 }
 
@@ -485,7 +485,7 @@ onMounted(() => {
     padding-left: 0;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: var(--space-4);
   }
 }
 

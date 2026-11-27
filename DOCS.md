@@ -15,6 +15,9 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Owner chose a new private repo for the push; original `math-step-by-step` stays untouched
 - Pushed `main` to `stussysenik/math-step-by-step-vue` (private); remote tip `a54186a` matches local
 - Vue DevTools on by default in dev — `vite-plugin-vue-devtools@8.2.1`, toggled with Option+Shift+D
+- Portable design system live — `packages/design-system` plus root `DESIGN.md`; web migrated onto tokens
+- `pnpm verify` green after migration — 4 typechecks, web build, 68 engine tests, grid check
+- Fresh Chrome screenshots of all four routes captured post-migration; solver shows `3*x + 5 = 11` → `2`, 4 verified steps
 
 ## Tasks
 
@@ -26,3 +29,6 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - 2026-11-27 — done — Slice 5: visual verification — headless Chrome, four routes, real and empty states
 - 2026-11-27 — done — Slice 6: create private remote and push `main` — `git ls-remote` matched local tip
 - 2026-11-27 — done — Slice 7: Vue DevTools by default in dev — `pnpm verify` exit 0; `/@id/virtual:vue-devtools-path:overlay.js` served
+- 2026-11-27 — done — Slice 8: design-system package, root `DESIGN.md` — owner approved mock; `check:grid` wired into `verify`
+- 2026-11-27 — done — Slice 9: web token migration — 302 `var(--*)` usages renamed, 68 spacing literals tokenized; `pnpm verify` exit 0
+- 2026-11-27 — done — Slice 10: post-migration visual verification — four Chrome screenshots; warm paper, 30/60/10 layout intact

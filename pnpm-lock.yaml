@@ -214,6 +214,9 @@ importers:
       contracts:
         specifier: workspace:*
         version: link:../../packages/contracts
+      design-system:
+        specifier: workspace:*
+        version: link:../../packages/design-system
       vue:
         specifier: ^3.5.13
         version: 3.5.46(typescript@5.9.3)
@@ -238,6 +241,8 @@ importers:
         version: 3.3.14(typescript@5.9.3)
 
   packages/contracts: {}
+
+  packages/design-system: {}
 
 packages:
 

@@ -25,6 +25,12 @@ deltas only and outranks the global mandate.
 - No remote push or PR without explicit owner authorization in that turn
 - `apps/engine` has a minimal `package.json` only so Turbo can orchestrate it;
   it carries no JS dependencies
+- `packages/design-system` is framework-free: CSS custom properties in
+  `tokens.css` plus typed names in `index.ts`; no Vue dependency, consumable by
+  other codebases. Root `DESIGN.md` is the design contract and outranks local
+  theme files
+- Web spacing must use `--space-*` tokens on the 4px grid; `check-grid` is part
+  of `pnpm verify` and fails hard-coded non-zero px in spacing declarations
 
 ## Device facts
 - Node 22.23.5, pnpm 12.18.0, Python 3.13.12, uv 0.10.4

@@ -10,7 +10,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "verify": "pnpm typecheck && pnpm build && pnpm test",
+    "check:grid": "pnpm --filter design-system check:grid",
+    "verify": "pnpm typecheck && pnpm build && pnpm test && pnpm check:grid",
     "db:generate": "pnpm --filter api db:generate",
     "db:push": "pnpm --filter api db:push"
   },

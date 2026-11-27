@@ -244,17 +244,17 @@ onMounted(() => {
 .study {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--state);
-  gap: 16px;
+  gap: var(--space-4);
   max-width: 1440px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-4);
   align-items: start;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .block {
@@ -269,10 +269,10 @@ onMounted(() => {
   height: var(--row);
   padding: 0 var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-chrome);
   text-align: left;
 }
 
@@ -287,23 +287,23 @@ onMounted(() => {
 }
 
 .value {
-  font-size: var(--body);
+  font-size: var(--text-body);
 }
 
 .small {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
 }
 
 .count {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .work {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -315,19 +315,19 @@ onMounted(() => {
 }
 
 .message {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
 }
 
 .message.error {
-  color: var(--danger);
+  color: var(--refused);
 }
 
 .context {
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--surface);
-  padding: 12px;
+  padding: var(--space-3);
   margin: 0;
   overflow: auto;
 }
@@ -335,7 +335,7 @@ onMounted(() => {
 .context pre {
   margin: 0;
   font: inherit;
-  font-size: var(--chrome);
+  font-size: var(--text-chrome);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
@@ -344,19 +344,19 @@ onMounted(() => {
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
+  gap: var(--space-1);
   background: var(--hairline);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .metric {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   padding: var(--gutter);
-  background: var(--bg);
+  background: var(--paper);
 }
 
 .number {
@@ -373,7 +373,7 @@ onMounted(() => {
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .row {
@@ -383,12 +383,12 @@ onMounted(() => {
   gap: var(--gutter);
   width: 100%;
   min-height: var(--row);
-  padding: 2px var(--gutter);
+  padding: var(--space-1) var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-chrome);
   text-align: left;
 }
 
@@ -407,7 +407,7 @@ onMounted(() => {
 }
 
 .reason {
-  color: var(--secondary);
+  color: var(--ink-secondary);
 }
 
 .arrow {
@@ -417,33 +417,33 @@ onMounted(() => {
 .annotation {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .badge {
-  font-size: var(--micro);
+  font-size: var(--text-micro);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .badge.good {
-  color: var(--good);
+  color: var(--verified);
 }
 
 .badge.bad {
-  color: var(--danger);
+  color: var(--refused);
 }
 
 .note {
   margin: 0;
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
   white-space: pre-wrap;
 }
 
 .problem {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -453,11 +453,11 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--gutter);
   border-left: 1px solid var(--hairline);
-  padding-left: 12px;
+  padding-left: var(--space-3);
 }
 
 .footer {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   text-align: right;
 }
 
@@ -473,7 +473,7 @@ onMounted(() => {
     padding-left: 0;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: var(--space-4);
   }
 }
 

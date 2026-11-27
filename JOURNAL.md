@@ -91,3 +91,29 @@ and a live dev server: the served HTML carries
 `/@id/virtual:vue-devtools-path:overlay.js`, and Vite prints both the
 `/__devtools__/` window URL and the Option+Shift+D toggle. The plugin is
 dev-server only, so the production bundle is unchanged.
+
+## 2026-11-27 — portable design system
+
+Owner asked for a system that enforces 4px-grid spacing and alignment and can be
+reused by other codebases. Built a throwaway mock outside the repo with light
+and dark proofs plus a 12-column overlay; owner approved it and the
+`packages/design-system` + root `DESIGN.md` structure.
+
+Values have one home: `tokens.css` (OKLCH palettes, 4pt scale, type scale,
+radii, z-index). `index.ts` exports typed names only, no Vue dependency.
+`check-grid.mjs` fails hard-coded non-zero px in spacing declarations and
+checks every `--space-*` step is a multiple of 4. It is wired into
+`pnpm verify` so drift cannot pass the gate.
+
+Migration was mechanical: 302 `var(--*)` usages renamed to semantic tokens,
+theme.css reduced to base/reset, 68 spacing literals converted to `--space-*`.
+`--gutter` kept at 8px (`--space-2`) to preserve the existing tool density.
+
+Proof: `pnpm verify` exit 0 — 4 typechecks, web build, 68 engine tests, grid
+check PASS. Fresh Chrome screenshots of all four routes at `1440x900`
+(`mss-design/prod-{solve,reader,library,study}.png` outside the repo) show warm
+paper, 1px hairlines, 30/60/10 solver layout; solver still resolves
+`3*x + 5 = 11` to `2` across 4 verified steps. Capture assets stay off the
+repo so the diff is the fix.
+
+No push or PR — publishing stays owner-gated.

@@ -61,9 +61,9 @@ const props = defineProps<{
 <style scoped>
 .answer {
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--surface);
-  padding: 12px;
+  padding: var(--space-3);
   min-height: 96px;
 }
 
@@ -71,16 +71,16 @@ const props = defineProps<{
   display: flex;
   align-items: center;
   gap: var(--gutter);
-  font-size: var(--body);
-  color: var(--secondary);
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
 }
 
 .state.error {
-  color: var(--danger);
+  color: var(--refused);
 }
 
 .muted {
-  color: var(--secondary);
+  color: var(--ink-secondary);
 }
 
 .spinner {
@@ -102,43 +102,43 @@ const props = defineProps<{
   display: flex;
   align-items: center;
   gap: var(--gutter);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .badge {
-  font-size: var(--micro);
+  font-size: var(--text-micro);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 2px 6px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 2px;
 }
 
 .badge.verified {
-  color: var(--good);
-  background: var(--good-soft);
+  color: var(--verified);
+  background: var(--verified-soft);
 }
 
 .badge.refused {
-  color: var(--danger);
-  background: var(--danger-soft);
+  color: var(--refused);
+  background: var(--refused-soft);
 }
 
 .count {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .final {
   font-size: 24px;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .reason {
   margin: 0;
-  font-size: var(--body);
-  color: var(--secondary);
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
 }
 
 .timeline {
@@ -168,8 +168,8 @@ const props = defineProps<{
   border: 1px solid var(--accent);
   border-radius: 50%;
   color: var(--accent);
-  font-size: var(--micro);
-  background: var(--bg);
+  font-size: var(--text-micro);
+  background: var(--paper);
   flex: none;
 }
 
@@ -183,23 +183,23 @@ const props = defineProps<{
 .detail {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-bottom: 12px;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
   min-width: 0;
 }
 
 .claim {
-  font-size: var(--body);
+  font-size: var(--text-body);
 }
 
 .check {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .tool {
-  font-size: var(--micro);
+  font-size: var(--text-micro);
 }
 </style>

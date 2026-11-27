@@ -241,17 +241,17 @@ onMounted(() => {
 .solver {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--state);
-  gap: 16px;
+  gap: var(--space-4);
   max-width: 1440px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-4);
   align-items: start;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -275,18 +275,18 @@ onMounted(() => {
 }
 
 .hint {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .input {
   width: 100%;
   padding: var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--body);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-body);
   resize: vertical;
 }
 
@@ -303,17 +303,17 @@ onMounted(() => {
 
 .modes {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .mode {
   height: var(--row);
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--secondary);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink-secondary);
+  font-size: var(--text-chrome);
 }
 
 .mode.active {
@@ -325,12 +325,12 @@ onMounted(() => {
 
 .solve {
   height: 28px;
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--accent);
-  color: var(--bg);
-  font-size: var(--chrome);
+  color: var(--paper);
+  font-size: var(--text-chrome);
   font-weight: 600;
 }
 
@@ -348,58 +348,58 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--gutter);
   border-left: 1px solid var(--hairline);
-  padding-left: 12px;
+  padding-left: var(--space-3);
 }
 
 .block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .value {
-  font-size: var(--body);
+  font-size: var(--text-body);
 }
 
 .value.small {
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
 }
 
 .danger {
-  color: var(--danger);
+  color: var(--refused);
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
 }
 
 .tag {
-  font-size: var(--micro);
-  padding: 1px 5px;
+  font-size: var(--text-micro);
+  padding: var(--space-1) var(--space-1);
   border: 1px solid var(--hairline);
   border-radius: 2px;
-  color: var(--secondary);
+  color: var(--ink-secondary);
 }
 
 .check {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   padding-top: var(--gutter);
   border-top: 1px solid var(--hairline);
 }
 
 .check-button {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   height: var(--row);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-chrome);
 }
 
 .check-button:disabled {
@@ -410,27 +410,27 @@ onMounted(() => {
 .check-result {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: var(--chrome);
+  gap: var(--space-1);
+  font-size: var(--text-chrome);
 }
 
 .badge {
   align-self: flex-start;
-  font-size: var(--micro);
+  font-size: var(--text-micro);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .badge.good {
-  color: var(--good);
+  color: var(--verified);
 }
 
 .badge.bad {
-  color: var(--danger);
+  color: var(--refused);
 }
 
 .reason {
-  color: var(--secondary);
+  color: var(--ink-secondary);
 }
 
 @media (max-width: 1080px) {
@@ -446,7 +446,7 @@ onMounted(() => {
     padding-top: var(--gutter);
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: var(--space-4);
   }
 }
 

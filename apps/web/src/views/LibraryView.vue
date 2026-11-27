@@ -145,17 +145,17 @@ onMounted(() => {
 .library-view {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--state);
-  gap: 16px;
+  gap: var(--space-4);
   max-width: 1440px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-4);
   align-items: start;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .block {
@@ -169,15 +169,15 @@ onMounted(() => {
   height: var(--row);
   padding: 0 var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  font-size: var(--text-chrome);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   max-height: 320px;
   overflow: auto;
 }
@@ -187,12 +187,12 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   min-height: var(--row);
-  padding: 2px var(--gutter);
+  padding: var(--space-1) var(--gutter);
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--label);
-  font-size: var(--chrome);
+  color: var(--ink);
+  font-size: var(--text-chrome);
 }
 
 .item:hover {
@@ -206,8 +206,8 @@ onMounted(() => {
 }
 
 .small {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .work {
@@ -224,32 +224,32 @@ onMounted(() => {
 }
 
 .count {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .message {
   display: flex;
   gap: var(--gutter);
   align-items: center;
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
 }
 
 .retry {
   height: var(--row);
   padding: 0 var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  font-size: var(--text-chrome);
 }
 
 .table {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -262,7 +262,7 @@ onMounted(() => {
   padding: var(--gutter);
   border: 0;
   border-bottom: 1px solid var(--hairline);
-  background: var(--bg);
+  background: var(--paper);
   text-align: left;
 }
 
@@ -275,12 +275,12 @@ onMounted(() => {
 }
 
 .topic {
-  font-size: var(--chrome);
-  color: var(--label);
+  font-size: var(--text-chrome);
+  color: var(--ink);
 }
 
 .statement {
-  font-size: var(--chrome);
+  font-size: var(--text-chrome);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -288,21 +288,21 @@ onMounted(() => {
 
 .concepts {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
   overflow: hidden;
 }
 
 .tag {
-  font-size: var(--micro);
-  padding: 1px 4px;
+  font-size: var(--text-micro);
+  padding: var(--space-1) var(--space-1);
   border: 1px solid var(--hairline);
   border-radius: 2px;
-  color: var(--secondary);
+  color: var(--ink-secondary);
   white-space: nowrap;
 }
 
 .source {
-  color: var(--secondary);
+  color: var(--ink-secondary);
 }
 
 .arrow {
@@ -315,15 +315,15 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--gutter);
   border-left: 1px solid var(--hairline);
-  padding-left: 12px;
+  padding-left: var(--space-3);
 }
 
 .value {
-  font-size: var(--body);
+  font-size: var(--text-body);
 }
 
 .footer {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   text-align: right;
 }
 
@@ -339,7 +339,7 @@ onMounted(() => {
     padding-left: 0;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .row {

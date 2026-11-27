@@ -50,17 +50,17 @@ function title(id: string): string {
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .chip {
   height: var(--row);
   padding: 0 var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--chrome);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-chrome);
 }
 
 button.chip:hover {
@@ -70,7 +70,7 @@ button.chip:hover {
 .current {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: var(--paper);
   font-weight: 600;
 }
 </style>

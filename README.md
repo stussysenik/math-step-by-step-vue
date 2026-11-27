@@ -13,8 +13,11 @@ and `~/Desktop/math-step-by-step/docs/BRIEF.md` (the owner's original words).
 apps/engine     Python FastAPI verification core — SymPy, Pydantic, FastAPI
 apps/api        Hono API — Drizzle/Turso events, learner folds, engine proxy
 apps/web        Vue 3 + TypeScript + Vite — solver, reader, practice, study state
-packages/       shared TypeScript contracts
+packages/contracts      shared TypeScript contracts
+packages/design-system  portable tokens (CSS + typed names), no framework
 ```
+
+Design contract: `DESIGN.md`. Web spacing uses `--space-*` on the 4px grid.
 
 ## Commands
 
@@ -28,7 +31,8 @@ packages/       shared TypeScript contracts
 | `pnpm db:push` | Push the schema to the configured Turso/local database |
 | `pnpm test` | Python suite |
 | `pnpm typecheck` | TypeScript across all packages |
-| `pnpm verify` | Typecheck, build and test before a verdict |
+| `pnpm check:grid` | Fail hard-coded px in web spacing declarations |
+| `pnpm verify` | Typecheck, build, test and grid check before a verdict |
 
 Engine listens on 8787, Hono on 8788, Vue on 5180. `dev` owns the whole process
 tree; Ctrl+C releases every port. Commands are a contract; this table changes

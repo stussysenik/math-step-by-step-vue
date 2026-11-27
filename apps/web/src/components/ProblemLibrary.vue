@@ -59,33 +59,33 @@ const emit = defineEmits<{
 }
 
 .count {
-  font-size: var(--micro);
-  color: var(--secondary);
+  font-size: var(--text-micro);
+  color: var(--ink-secondary);
 }
 
 .message {
   display: flex;
   align-items: center;
   gap: var(--gutter);
-  font-size: var(--chrome);
-  color: var(--secondary);
+  font-size: var(--text-chrome);
+  color: var(--ink-secondary);
   padding: var(--gutter) 0;
 }
 
 .retry {
   height: var(--row);
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--label);
-  font-size: var(--micro);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-micro);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   overflow: auto;
   min-height: 0;
 }
@@ -93,13 +93,13 @@ const emit = defineEmits<{
 .card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   width: 100%;
   text-align: left;
   padding: var(--gutter);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--bg);
+  border-radius: var(--radius-md);
+  background: var(--paper);
 }
 
 .card:hover {
@@ -112,12 +112,12 @@ const emit = defineEmits<{
 }
 
 .topic {
-  color: var(--secondary);
+  color: var(--ink-secondary);
 }
 
 .statement {
-  font-size: var(--chrome);
-  color: var(--label);
+  font-size: var(--text-chrome);
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
