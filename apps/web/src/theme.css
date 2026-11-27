@@ -1,0 +1,110 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --raised: #ffffff;
+  --label: #111827;
+  --secondary: #6b7280;
+  --hairline: #e5e7eb;
+  --accent: #1d4ed8;
+  --accent-soft: #eff4ff;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --good: #15803d;
+  --good-soft: #f0fdf4;
+  --chrome: 12px;
+  --micro: 11px;
+  --body: 14px;
+  --row: 24px;
+  --gutter: 8px;
+  --radius: 4px;
+  --rail: 280px;
+  --state: 220px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #13161d;
+  --raised: #181c25;
+  --label: #e8eaf0;
+  --secondary: #9ca3af;
+  --hairline: #2a2f3a;
+  --accent: #8ab4ff;
+  --accent-soft: #172033;
+  --danger: #fca5a5;
+  --danger-soft: #2a1414;
+  --good: #86efac;
+  --good-soft: #122418;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--label);
+  font: 400 var(--body)/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.mono {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.micro {
+  font-size: var(--micro);
+  color: var(--secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hairline {
+  border-color: var(--hairline);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b0d12;
+    --surface: #13161d;
+    --raised: #181c25;
+    --label: #e8eaf0;
+    --secondary: #9ca3af;
+    --hairline: #2a2f3a;
+    --accent: #8ab4ff;
+    --accent-soft: #172033;
+    --danger: #fca5a5;
+    --danger-soft: #2a1414;
+    --good: #86efac;
+    --good-soft: #122418;
+  }
+}
