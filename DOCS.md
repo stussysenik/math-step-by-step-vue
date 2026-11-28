@@ -29,6 +29,8 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Reader transcript live: `Page | Transcript` segment, 24 `SOURCE` blocks from page 42, section mark, counts, `Copy transcript`; no model call
 - `pnpm verify` green after transcript — 4 typechecks, web build, web:test 8/8, engine 69 passed, grid check PASS
 - Live proof: `prod-light.png` and `prod-dark.png` in `docs/mocks/2026-11-28-reader-transcript/`; same view, console clean, `Copied` trace
+- Show on page live: 24 `SOURCE` refs jump to the printed line; hover-only `↗`, ring, scroll reset, polite trace — `pnpm verify` green (4 typechecks, build, web 8/8, engine 69, grid PASS)
+- Live proof: four 1440x900 shots, both themes, in `docs/mocks/2026-11-28-transcript-show-on-page/`; console clean
 
 ### Reader transcript — proposed 2026-11-28
 
@@ -119,3 +121,4 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Reader transcript 3: segment, render, notes, equations, copy, honest states — `vue-tsc --noEmit` exit 0
 - 2026-11-28 — done — Reader transcript 4: gate + live proof — `pnpm verify` exit 0, `SOURCE 24 · NOTE 0`, `Copied`, console clean
 - 2026-11-28 — done — Reader transcript 5: local commits `6bc5806`, `c30f605` — no push, PR or reviewer reply
+- 2026-11-28 — done — Show on page: hover/focus refs, ring, scroll reset, trace — `pnpm verify` exit 0, both-theme replay, console clean

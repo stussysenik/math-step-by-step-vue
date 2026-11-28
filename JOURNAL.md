@@ -373,3 +373,32 @@ state column as mocked. The production state column is tabbed; a command there
 would sit behind the active tab. One command, one place it can be seen.
 
 Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.
+
+## 2026-11-28 — Show on page, transcript to printed line
+
+Owner supplied a state-first redesign (UI State Matrix, text-only IA, grey
+tokens, subtraction pass) and directed a direct-to-Vue implementation — no mock
+approval round. The matrix and IA were written to `design.md` before any Vue
+edit.
+
+- `↗` is revealed on hover or focus only; the whole 72px ref cell is the button.
+  Twenty-four always-on arrows lost the squint test.
+- `NOTE` refs stay plain text — a note has no spot on the printed page.
+- Click switches to `Page`, scrolls `main.view` to top after `nextTick`, and
+  reuses `flashRing(entry.id)` so the target line is marked for 2s.
+- `SourceEntry.id` is already the first line id — no new data shape or helper.
+- Trace borrows the stage-foot `aria-live="polite"` slot; cleared on `loadPage`.
+
+`pnpm verify` exit 0 — 4 typechecks, web build, web:test 8/8, engine 69,
+`Grid check PASS`. Live replay at 1440x900: 24 refs, label and title confirmed,
+arrow 0 at rest → 1 on hover, accent `oklch(0.46 0.08 250)`, click → `Page`
+pressed + ring `16` + `scrollTop 0`, deep-scroll ref → `scrollTop 0`. Dark
+`--paper oklch(0.20 0.012 250)` and light `oklch(0.985 0.004 250)` both replayed;
+four shots reviewed as images. Console: zero errors, zero warnings.
+
+Deviation recorded: `.stage-foot` sits 18px below the fold at 900px height
+(bottom 918 vs 900), so the ring and pressed segment carry the visible result
+and the trace serves the accessibility tree. Two pre-Vue matrix rows were
+reconciled in `design.md`, not rewritten.
+
+Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.
