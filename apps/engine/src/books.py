@@ -70,6 +70,7 @@ def _describe(folder: Path, source: str, book_id: str) -> dict | None:
         "id": book_id,
         "title": title,
         "page_count": int(data.get("page_count") or 0),
+        "section_count": len(data.get("toc") or []),
         "source": source,
     }
 

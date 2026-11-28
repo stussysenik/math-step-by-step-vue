@@ -10,3 +10,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 *.pyc
+
+# Forged demo books are local-only — never committed (see JOURNAL 2026-11-28)
+apps/engine/data/library/

@@ -123,6 +123,14 @@ export type LearnerContext = {
   text: string;
 };
 
+export type BookListItem = {
+  id: string;
+  title: string;
+  page_count: number;
+  section_count: number;
+  source: string;
+};
+
 export type BookMeta = {
   id: string;
   title: string;
@@ -143,4 +151,11 @@ export type SearchHit = {
   page: number;
   section: string | null;
   snippet: string;
+};
+
+export type Prompt = {
+  id: string;
+  name: string;
+  blurb: string;
+  system: string;
 };

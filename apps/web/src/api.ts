@@ -1,5 +1,6 @@
 import type {
   Annotation,
+  BookListItem,
   BookMeta,
   BookPage,
   CheckResponse,
@@ -10,6 +11,7 @@ import type {
   LearnerState,
   Mode,
   Problem,
+  Prompt,
   SearchHit,
   SolveResponse,
 } from "contracts";
@@ -36,9 +38,16 @@ export const api = {
   check: (problem: string, answer: string, mode: Mode = "clearest") =>
     jsonPost<CheckResponse>("/check", { problem, answer, mode }),
 
-  problems: async () => (await request<{ items: Problem[] }>("/problems")).items,
+  problems: async (section?: string) =>
+    (
+      await request<{ items: Problem[] }>(
+        `/problems${section ? `?section=${encodeURIComponent(section)}` : ""}`,
+      )
+    ).items,
 
-  books: () => request<{ items: BookMeta[]; default: string | null }>("/books"),
+  prompts: async () => (await request<{ items: Prompt[] }>("/prompts")).items,
+
+  books: () => request<{ items: BookListItem[]; default: string | null }>("/books"),
 
   importBook: (file: File) =>
     request<{ id: string; title: string; page_count: number }>(

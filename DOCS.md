@@ -19,6 +19,29 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - `pnpm verify` green after migration — 4 typechecks, web build, 68 engine tests, grid check
 - Fresh Chrome screenshots of all four routes captured post-migration; solver shows `3*x + 5 = 11` → `2`, 4 verified steps
 
+### Approved reader build — owner yes 2026-11-28
+
+Interactive mock approved (`mss-reader-mock/mock.html`, screenshots `light.png`,
+`study-answer.png`, `dark.png`). Demo book forged locally as `kreyszig-10th`:
+133M, 1,283 pages, 223 TOC entries; stays out of git.
+
+Plan, in order; each slice verified before the next:
+
+1. Board, journal, `.gitignore` for the local book (this slice)
+2. Contracts + web API: `Prompt` type, `api.prompts()`, real reader data only
+3. `ReaderView.vue`: topbar, pager, zoom, shortcuts, shelf, TOC, search, page stage, pin layer
+4. `ReaderView.vue`: Study / Tutor / Progress tabs, solver, prompts, session packet, honest states
+5. `pnpm verify`, live book-route replay, 1440x900 light + dark screenshots from the real surface
+6. Local commit only — push/PR stay owner-gated
+
+Reader complete 2026-11-28. All six slices verified: `pnpm verify` green
+(4 typechecks, web build, 68 engine tests, grid check), book routes replayed
+HTTP 200, three 1440x900 screenshots captured from the live surface. Console
+clean — favicon added, all reader form fields named.
+
+Out: streaming, paid APIs, forging the book on app start. Counts and answers in
+the mock were fixtures; production reads engine output and learner events.
+
 ## Tasks
 
 - 2026-11-27 — done — Slice 0: root scaffolding, contracts, project docs — `pnpm --filter contracts typecheck` exit 0
@@ -32,3 +55,9 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - 2026-11-27 — done — Slice 8: design-system package, root `DESIGN.md` — owner approved mock; `check:grid` wired into `verify`
 - 2026-11-27 — done — Slice 9: web token migration — 302 `var(--*)` usages renamed, 68 spacing literals tokenized; `pnpm verify` exit 0
 - 2026-11-27 — done — Slice 10: post-migration visual verification — four Chrome screenshots; warm paper, 30/60/10 layout intact
+- 2026-11-28 — done — Reader 1: board, journal, `.gitignore` for the local book — `git check-ignore` matched
+- 2026-11-28 — done — Reader 2: contracts + web API for real reader data — `vue-tsc --noEmit` exit 0
+- 2026-11-28 — done — Reader 3: topbar, pager, zoom, shelf, TOC, search, pin layer — live Chrome snapshot
+- 2026-11-28 — done — Reader 4: Study/Tutor/Progress, solver, prompts, session packet — live solve `x^2 - 4 = 0` → `-2, 2`, 4 verified steps
+- 2026-11-28 — done — Reader 5: gate + book-route replay + light/dark/study-answer screenshots — `pnpm verify` exit 0, routes 200, 1440x900 proof
+- 2026-11-28 — done — Reader 6: console cleanup + local commit — favicon, named fields; console has only Vite debug

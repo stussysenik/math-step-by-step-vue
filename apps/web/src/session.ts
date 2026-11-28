@@ -33,16 +33,29 @@ watch(
 
 let queue: EventItem[] = [];
 let timer: number | undefined;
+let inflight: Promise<void> = Promise.resolve();
+
+async function send(events: EventItem[]): Promise<void> {
+  try {
+    await api.events({ session: session.value, events });
+  } catch {
+    // Event tracking is best-effort; a dropped batch must not break the reader.
+  }
+}
+
+function dispatch(): void {
+  if (!queue.length) return;
+  const events = queue;
+  queue = [];
+  inflight = inflight.then(() => send(events));
+}
 
 function flush(): void {
   if (timer !== undefined) {
     clearTimeout(timer);
     timer = undefined;
   }
-  if (!queue.length) return;
-  const events = queue;
-  queue = [];
-  void api.events({ session: session.value, events }).catch(() => {});
+  dispatch();
 }
 
 export function track(event: EventItem): void {
@@ -53,6 +66,16 @@ export function track(event: EventItem): void {
   }
   if (timer !== undefined) clearTimeout(timer);
   timer = window.setTimeout(flush, 500);
+}
+
+/** Send queued events now and wait for the write, so folds can be re-read. */
+export async function flushEvents(): Promise<void> {
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+  dispatch();
+  await inflight;
 }
 
 window.addEventListener("pagehide", flush);

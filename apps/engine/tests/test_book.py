@@ -55,7 +55,10 @@ def test_book_meta_page_image_and_search(tmp_path, monkeypatch):
     assert search.json()["items"][0]["page"] == 1
 
 
-def test_book_without_config_is_503(monkeypatch):
+def test_book_without_config_is_503(tmp_path, monkeypatch):
+    # Isolate the shelf: a forged local book lives in the default library and
+    # would otherwise make "no config" resolve to a real book (200, not 503).
+    monkeypatch.setenv("LIBRARY_DIR", str(tmp_path / "empty-library"))
     monkeypatch.delenv("BOOKFORGE_DIR", raising=False)
     _CACHE.clear()
     assert client.get("/book/meta").status_code == 503

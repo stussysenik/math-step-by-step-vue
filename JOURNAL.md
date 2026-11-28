@@ -117,3 +117,54 @@ paper, 1px hairlines, 30/60/10 solver layout; solver still resolves
 repo so the diff is the fix.
 
 No push or PR — publishing stays owner-gated.
+
+## 2026-11-28 — reader scope approved
+
+Owner approved the full reader feature scope against an interactive HTML mock at
+`mss-reader-mock/` (light, study-answer and dark screenshots). Target is the web
+app, not mobile: breakpoints, controls and gestures follow the desktop reader.
+
+Scope: topbar with search/`/` shortcut, Read/Study/Drill modes, pager and zoom;
+shelf with book card and PDF import; TOC and search from the real engine; page
+stage with pin layer; Study/Tutor/Progress tabs with solver, prompt registry and
+session packet; keyboard navigation; light/dark; honest loading/empty/error
+states. Every count and answer comes from engine output or learner events — the
+mock's fixtures are not shipped.
+
+The demo book was forged locally from the Kreyszig 10th PDF into
+`apps/engine/data/library/kreyszig-10th` (133M, 1,283 pages, 223 TOC entries).
+It is local-only: `apps/engine/data/library/` is ignored, not committed, and is
+never forged on app start. Hono `/books`, `/book/meta`, `/book/page/:n` and
+`/book/search` were replayed against the real book with HTTP 200.
+
+`pnpm dev` surfaces are already running (engine 8787, api 8788, web 5180) — no
+relaunch. Publishing stays owner-gated; this work commits locally only.
+
+## 2026-11-28 — reader closed
+
+Three bugs surfaced on the live surface and were fixed at their cause:
+
+- `/books` returns `{id, title, page_count, section_count, source}`, but the
+  reader typed the shelf as `BookMeta` (which requires `toc`) and rendered
+  `book.toc.length`. Added `BookListItem` to contracts and `section_count` to
+  the engine shelf response; kept the approved mock's `1,283 pages · 223
+  sections` line truthful instead of dropping it.
+- `frame` was declared as a template ref but never bound, so `pinSpot` returned
+  early and pinning was dead. Bound `ref="frame"` to `.pin-layer`, the same
+  coordinate space the pin x/y use.
+- `watch(activeSpot, …)` refired on every annotation reload because the
+  computed returns a fresh object, calling `selectSpot` which cleared
+  `answer.value`. A verified solve showed the placeholder immediately after.
+  Removed the watcher: pin clicks and spot rows already call `selectSpot`
+  explicitly, so it was redundant and destructive.
+
+Console is clean: added `public/favicon.svg` for the 404 and `name` attributes
+on all five reader form fields for the a11y issue. `pnpm verify` green — 4
+typechecks, web build, 68 engine tests, `Grid check PASS`.
+
+Visual proof from the real surface at 1440x900 in
+`mss-reader-proof/`: `light.png`, `dark.png`, `study-answer.png` (verified
+`x^2 - 4 = 0` → `-2, 2`, 4 steps). Console showed only Vite debug messages.
+
+Demo book stays local-only and ignored. No push, PR, or reviewer reply —
+publishing remains owner-gated; this change commits locally.
