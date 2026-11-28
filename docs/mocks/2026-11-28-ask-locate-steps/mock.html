@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ask · Locate · Steps — reader proposal</title>
+<style>
+/* Tokens copied verbatim from packages/design-system/src/tokens.css. */
+:root {
+  color-scheme: light;
+  --grid-unit: 4px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --tight: var(--space-1); --gutter: var(--space-2); --gap: var(--space-2);
+  --stage-gutter: var(--space-4); --row: var(--space-5);
+  --layout-max: 1440px; --rail: 280px; --state: 340px;
+  --text-micro: 11px; --text-chrome: 12px; --text-body: 14px; --text-lead: 20px; --text-display: 28px;
+  --leading-micro: 16px; --leading-chrome: 16px; --leading-body: 20px; --leading-lead: 28px; --leading-display: 36px;
+  --radius-sm: 2px; --radius-md: 4px; --radius-lg: 8px; --line: 1px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --dur-fast: 120ms; --dur: 200ms;
+  --z-sticky: 10; --z-dropdown: 20; --z-backdrop: 30; --z-modal: 40; --z-toast: 50; --z-tooltip: 60;
+
+  --paper-light: oklch(0.945 0.012 85);
+  --paper-dark: oklch(0.18 0.012 80);
+  --surface-light: oklch(0.925 0.011 85);
+  --surface-dark: oklch(0.22 0.012 80);
+  --raised-light: oklch(0.965 0.009 85);
+  --raised-dark: oklch(0.26 0.012 80);
+  --ink-light: oklch(0.225 0.012 70);
+  --ink-dark: oklch(0.92 0.01 85);
+  --ink-secondary-light: oklch(0.52 0.014 80);
+  --ink-secondary-dark: oklch(0.7 0.015 85);
+  --hairline-light: oklch(0.86 0.008 85);
+  --hairline-dark: oklch(0.32 0.012 80);
+  --accent-light: oklch(0.45 0.055 230);
+  --accent-dark: oklch(0.72 0.07 230);
+  --accent-soft-light: oklch(0.93 0.024 230);
+  --accent-soft-dark: oklch(0.27 0.035 230);
+  --verified-light: oklch(0.52 0.09 150);
+  --verified-dark: oklch(0.78 0.1 150);
+  --verified-soft-light: oklch(0.94 0.03 150);
+  --verified-soft-dark: oklch(0.27 0.045 150);
+  --refused-light: oklch(0.53 0.12 30);
+  --refused-dark: oklch(0.76 0.11 30);
+  --refused-soft-light: oklch(0.94 0.034 30);
+  --refused-soft-dark: oklch(0.27 0.045 30);
+
+  --paper: var(--paper-light); --surface: var(--surface-light); --raised: var(--raised-light);
+  --ink: var(--ink-light); --ink-secondary: var(--ink-secondary-light); --hairline: var(--hairline-light);
+  --accent: var(--accent-light); --accent-soft: var(--accent-soft-light);
+  --verified: var(--verified-light); --verified-soft: var(--verified-soft-light);
+  --refused: var(--refused-light); --refused-soft: var(--refused-soft-light);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--paper-dark); --surface: var(--surface-dark); --raised: var(--raised-dark);
+  --ink: var(--ink-dark); --ink-secondary: var(--ink-secondary-dark); --hairline: var(--hairline-dark);
+  --accent: var(--accent-dark); --accent-soft: var(--accent-soft-dark);
+  --verified: var(--verified-dark); --verified-soft: var(--verified-soft-dark);
+  --refused: var(--refused-dark); --refused-soft: var(--refused-soft-dark);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font: 400 var(--text-body)/var(--leading-body) -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.micro { font-size: var(--text-micro); line-height: var(--leading-micro); color: var(--ink-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  height: var(--space-7); border-bottom: var(--line) solid var(--hairline);
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 0 var(--space-4); background: var(--raised);
+  position: sticky; top: 0; z-index: var(--z-sticky);
+}
+.brand { font: 600 var(--text-chrome)/var(--leading-chrome) "Iowan Old Style", Palatino, Georgia, serif; white-space: nowrap; }
+.brand span { color: var(--accent); }
+.book-title { font-size: var(--text-chrome); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.locate { flex: 1; max-width: 330px; height: var(--row); display: flex; align-items: center; gap: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); padding: 0 var(--gutter); }
+.locate .icon { font-size: var(--text-micro); color: var(--ink-secondary); }
+.locate input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--text-chrome); }
+.locate .resolved { display: inline-flex; align-items: center; height: var(--space-4); padding: 0 var(--space-1); border: var(--line) solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); font-size: var(--text-micro); white-space: nowrap; }
+.segment { display: flex; border: var(--line) solid var(--hairline); border-radius: var(--radius-md); overflow: hidden; height: var(--row); }
+.segment button { border: 0; background: transparent; padding: 0 var(--space-3); font-size: var(--text-chrome); color: var(--ink-secondary); }
+.segment button + button { border-left: var(--line) solid var(--hairline); }
+.segment button.active { background: var(--accent-soft); color: var(--accent); }
+.spacer { flex: 1; }
+.pager, .zoom { display: flex; align-items: center; gap: var(--space-1); }
+.iconbtn { width: var(--row); height: var(--row); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); display: grid; place-items: center; font-size: var(--text-chrome); }
+.iconbtn:hover { border-color: var(--accent); color: var(--accent); }
+.page-input { width: 48px; height: var(--row); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); text-align: center; font-size: var(--text-chrome); }
+.zoom-label { min-width: 44px; text-align: center; font-size: var(--text-chrome); color: var(--ink-secondary); }
+
+/* ---------- shell ---------- */
+.shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) var(--state); gap: var(--space-4); max-width: var(--layout-max); margin: 0 auto; padding: var(--space-4); align-items: start; }
+.rail, .state { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.block { display: flex; flex-direction: column; gap: var(--gutter); min-width: 0; }
+.block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); height: var(--row); border-bottom: var(--line) solid var(--hairline); }
+.block-head .count { font-size: var(--text-micro); color: var(--ink-secondary); }
+
+.book-card { border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); padding: var(--space-3); display: grid; grid-template-columns: var(--space-6) 1fr; gap: var(--gutter); align-items: start; }
+.spine { width: var(--space-6); height: var(--space-8); border-radius: var(--radius-sm); background: var(--ink); color: var(--paper); display: grid; place-items: end center; padding-bottom: var(--space-1); font: 600 var(--text-micro)/var(--leading-micro) "Iowan Old Style", Palatino, serif; writing-mode: vertical-rl; transform: rotate(180deg); }
+.book-card h3 { margin: 0; font: 600 var(--text-chrome)/var(--leading-chrome) "Iowan Old Style", Palatino, serif; }
+.book-card p { margin: 0; font-size: var(--text-micro); color: var(--ink-secondary); line-height: var(--leading-micro); }
+.ghost { border: 0; background: transparent; font-size: var(--text-micro); color: var(--accent); padding: 0; }
+
+.toc { display: flex; flex-direction: column; gap: var(--space-1); }
+.toc button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--gutter); width: 100%; min-height: 34px; padding: var(--space-1) var(--gutter); border: var(--line) solid transparent; border-radius: var(--radius-md); background: transparent; text-align: left; }
+.toc button:hover { background: var(--surface); }
+.toc button.active { background: var(--accent-soft); border-color: var(--accent); }
+.toc .t { font-size: var(--text-chrome); line-height: var(--leading-chrome); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc button.active .t { color: var(--accent); }
+.toc .sub { display: flex; align-items: center; gap: var(--space-1); }
+.toc .p { font-size: var(--text-micro); color: var(--ink-secondary); }
+.meter { display: inline-flex; gap: 1px; height: 6px; }
+.meter i { width: 3px; background: var(--hairline); border-radius: 1px; }
+.meter i.v { background: var(--verified); }
+.meter i.r { background: var(--refused); }
+.toc .more { font-size: var(--text-micro); color: var(--ink-secondary); padding: var(--space-1) var(--gutter); }
+
+/* deck in rail */
+.deck { display: flex; flex-direction: column; gap: var(--gutter); }
+.deck .head { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); }
+.deck .total { font-size: var(--text-micro); color: var(--ink-secondary); }
+.deck .total b { color: var(--verified); }
+.card { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--gutter); align-items: baseline; padding: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--raised); text-align: left; }
+.card:hover { border-color: var(--accent); }
+.card.active { border-color: var(--accent); background: var(--accent-soft); }
+.card .lab { font-size: var(--text-micro); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-secondary); }
+.card .name { font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.card .meta { font-size: var(--text-micro); color: var(--ink-secondary); white-space: nowrap; }
+.card.refused { border-color: var(--refused); background: var(--refused-soft); }
+.card.refused .meta { color: var(--refused); }
+.card .why { grid-column: 1 / -1; font-size: var(--text-micro); color: var(--refused); line-height: var(--leading-micro); }
+.build { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); border-top: var(--line) solid var(--hairline); }
+.build .bar { height: 3px; background: var(--hairline); border-radius: 1px; overflow: hidden; }
+.build .bar i { display: block; height: 100%; width: 18%; background: var(--accent); }
+.build .meta { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--ink-secondary); }
+
+/* ---------- work ---------- */
+.work { min-width: 0; display: flex; flex-direction: column; gap: var(--gutter); }
+.stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gutter); min-height: var(--row); }
+.section-title { font: 600 var(--text-lead)/var(--leading-lead) "Iowan Old Style", Palatino, serif; }
+.folio { font-size: var(--text-micro); color: var(--ink-secondary); }
+.page-frame { position: relative; margin: 0 auto; width: min(100%, 640px); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); background: var(--raised); box-shadow: 0 var(--space-2) var(--space-5) oklch(0.25 0.01 80 / 0.1); }
+.page { padding: var(--space-6) var(--space-6) var(--space-5); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 12.5px; line-height: 1.62; position: relative; }
+.page .folio-mark { position: absolute; top: var(--space-3); right: var(--space-4); font-size: var(--text-micro); color: var(--ink-secondary); }
+.page h2 { margin: 0 0 var(--space-3); font-size: var(--text-lead); line-height: var(--leading-lead); font-weight: 600; }
+.page h2 span { color: var(--ink-secondary); font-weight: 400; margin-right: var(--space-2); }
+.page p { margin: 0 0 var(--space-3); }
+.page .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-4); margin: var(--space-2) 0 var(--space-3); padding: var(--space-1) var(--space-2); font-size: 13.5px; }
+.page .eq .body { text-align: center; }
+.page .eq .tag { font-size: var(--text-micro); color: var(--ink-secondary); }
+.page .eq.selected { background: var(--accent-soft); border-left: 2px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.page .eq.selected .tag { color: var(--accent); }
+.page .example { margin: var(--space-3) 0 var(--space-1); font-weight: 600; font-size: 12px; letter-spacing: 0.02em; }
+.page .example em { font-weight: 400; color: var(--ink-secondary); }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 11.5px; line-height: 1.15; margin: 0 2px; }
+.frac span:last-child { border-top: 1px solid currentColor; padding-top: 1px; }
+.page .muted { color: var(--ink-secondary); }
+
+/* selection composer docked at the page foot */
+.askbar { border-top: 2px solid var(--accent); background: var(--raised); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.askbar .row1 { display: flex; align-items: center; gap: var(--gutter); min-width: 0; }
+.askbar .quote { flex: 1; min-width: 0; font-size: var(--text-micro); line-height: var(--leading-micro); padding: 0 var(--gutter); height: var(--space-5); display: flex; align-items: center; background: var(--surface); border-left: 2px solid var(--accent); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.askbar .row2 { display: flex; align-items: center; gap: var(--gutter); }
+.askbar .askline { flex: 1; display: flex; align-items: center; gap: var(--gutter); border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--paper); padding: 0 var(--gutter); height: var(--space-6); }
+.askbar .askline input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--text-chrome); }
+.askbar .caret { width: 1px; height: 14px; background: var(--accent); animation: blink 1.1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+.chip { height: var(--space-5); padding: 0 var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-micro); color: var(--ink-secondary); }
+.chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.primary { height: var(--row); padding: 0 var(--space-3); border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--accent); color: var(--paper); font-size: var(--text-chrome); }
+.primary:hover { filter: brightness(1.08); }
+.stage-foot { display: flex; justify-content: space-between; gap: var(--gutter); font-size: var(--text-micro); color: var(--ink-secondary); }
+
+/* ---------- state ---------- */
+.tabs { display: flex; gap: var(--space-1); border-bottom: var(--line) solid var(--hairline); }
+.tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: var(--gutter) var(--space-2); font-size: var(--text-chrome); color: var(--ink-secondary); }
+.tabs button.active { border-bottom-color: var(--accent); color: var(--accent); }
+.panel { display: flex; flex-direction: column; gap: var(--space-3); }
+.answer-card { border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.answer-card .head { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); }
+.answer-card .head .label { font-size: var(--text-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.answer-card .q { font: 600 var(--text-body)/var(--leading-body) "Iowan Old Style", Palatino, serif; }
+.answer-card .a { font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.answer-card .a b { font-weight: 600; }
+.answer-card .src { font-size: var(--text-micro); color: var(--ink-secondary); }
+.answer-card .acts { display: flex; gap: var(--space-1); }
+
+.player { border: var(--line) solid var(--verified); border-radius: var(--radius-md); background: var(--verified-soft); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.player .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gutter); }
+.player .head .label { font-size: var(--text-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--verified); }
+.player .title { font: 600 var(--text-chrome)/var(--leading-chrome) "Iowan Old Style", Palatino, serif; }
+.player .count { font: 600 var(--text-display)/var(--leading-display) "Iowan Old Style", Palatino, serif; color: var(--verified); }
+.player .count small { font: 400 var(--text-chrome)/var(--leading-chrome) -apple-system, sans-serif; color: var(--ink-secondary); }
+.player .claim { font: 600 var(--text-body)/var(--leading-body) "Iowan Old Style", Palatino, serif; }
+.player .check { font-size: var(--text-chrome); line-height: var(--leading-chrome); color: var(--ink-secondary); }
+.player .check .tool { font-size: var(--text-micro); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); padding: 0 var(--space-1); color: var(--ink-secondary); }
+.dots { display: flex; gap: var(--space-1); }
+.dots i { flex: 1; height: 3px; background: var(--hairline); border-radius: 1px; }
+.dots i.done { background: var(--verified); }
+.dots i.now { background: var(--accent); }
+.row { display: flex; align-items: center; gap: var(--gutter); }
+.row .spacer { flex: 1; }
+.navbtn { height: var(--space-5); padding: 0 var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-micro); color: var(--ink-secondary); }
+.navbtn.primary2 { border-color: var(--accent); color: var(--accent); }
+.hint { font-size: var(--text-chrome); color: var(--ink-secondary); line-height: var(--leading-chrome); margin: 0; }
+.divider { height: var(--line); background: var(--hairline); }
+.steps-list { display: flex; flex-direction: column; gap: var(--space-1); }
+.steps-list button { display: grid; grid-template-columns: var(--space-4) 1fr auto; gap: var(--gutter); align-items: center; min-height: var(--space-6); padding: 0 var(--gutter); border: var(--line) solid transparent; border-radius: var(--radius-md); background: transparent; text-align: left; font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.steps-list button:hover { background: var(--surface); }
+.steps-list button.current { background: var(--accent-soft); border-color: var(--accent); }
+.steps-list .n { font-size: var(--text-micro); color: var(--ink-secondary); }
+.steps-list .s { font-size: var(--text-micro); color: var(--verified); }
+.steps-list button.current .s { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">math<span>·</span>step</div>
+  <div class="book-title">Advanced Engineering Mathematics</div>
+  <label class="locate" title="Locate anything">
+    <span class="icon">⌘K</span>
+    <input value="§1.3 eq (7)" aria-label="Locate" />
+    <span class="resolved mono">p 41</span>
+  </label>
+  <div class="segment" role="group" aria-label="Mode">
+    <button class="active" data-mode>Point</button>
+    <button data-mode>Read</button>
+    <button data-mode>Drill</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="pager">
+    <button class="iconbtn" aria-label="Previous page">←</button>
+    <input class="page-input mono" value="41" aria-label="Page" />
+    <span class="micro mono">/ 1,283</span>
+    <button class="iconbtn" aria-label="Next page">→</button>
+  </div>
+  <div class="zoom">
+    <button class="iconbtn" aria-label="Zoom out">−</button>
+    <span class="zoom-label mono">100%</span>
+    <button class="iconbtn" aria-label="Zoom in">+</button>
+  </div>
+  <button class="iconbtn" id="theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <section class="block">
+      <div class="block-head"><span class="micro">Shelf</span><span class="count mono">1</span></div>
+      <div class="book-card">
+        <div class="spine">KREYSZIG</div>
+        <div>
+          <h3>Advanced Engineering Mathematics — Kreyszig 10th</h3>
+          <p>1,283 pages · 223 sections</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><span class="micro">Contents</span><span class="count mono">223</span></div>
+      <nav class="toc">
+        <button><span class="t">1.1 Basic Concepts. Modeling</span><span class="sub"><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i></span><span class="p mono">8/8</span></span></button>
+        <button><span class="t">1.2 Geometric Meaning</span><span class="sub"><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="r"></i><i class="r"></i></span><span class="p mono">6/7</span></span></button>
+        <button class="active"><span class="t">1.3 Separable ODEs. Modeling</span><span class="sub"><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i></span><span class="p mono">7/12</span></span></button>
+        <button><span class="t">1.4 Exact ODEs</span><span class="sub"><span class="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="p mono">0/9</span></span></button>
+        <button><span class="t">1.5 Linear ODEs</span><span class="sub"><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="r"></i><i class="r"></i><i class="r"></i></span><span class="p mono">11/14</span></span></button>
+        <button><span class="t">1.6 Bernoulli Equation</span><span class="sub"><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="v"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i></span><span class="p mono">5/8</span></span></button>
+        <button><span class="t">1.7 Modeling: Electric Circuits</span><span class="sub"><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="p mono">3/11</span></span></button>
+        <div class="more">… 216 more sections</div>
+      </nav>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><span class="micro">Step deck · §1.3</span><span class="count mono">7 / 12</span></div>
+      <div class="deck">
+        <button class="card">
+          <span class="lab">Example 1</span>
+          <span class="meta mono">5 steps</span>
+          <span class="name">Radioactivity. Exponential decay</span>
+        </button>
+        <button class="card active">
+          <span class="lab">Example 2</span>
+          <span class="meta mono">4 steps</span>
+          <span class="name">A separable ODE</span>
+        </button>
+        <button class="card refused">
+          <span class="lab">Example 3</span>
+          <span class="meta mono">refused</span>
+          <span class="name">Air resistance. No closed form</span>
+          <span class="why">Refused: no elementary antiderivative; see p 43.</span>
+        </button>
+        <div class="build">
+          <div class="meta"><span>Build book · 41 / 223 sections</span><span class="mono">18%</span></div>
+          <div class="bar"><i></i></div>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <main class="work">
+    <div class="stage-head">
+      <span class="section-title">1.3 Separable ODEs. Modeling</span>
+      <span class="folio mono">p 41 / 1,283</span>
+    </div>
+
+    <div class="page-frame">
+      <div class="page">
+        <span class="folio-mark mono">41</span>
+        <h2><span>1.3</span>Separable ODEs. Modeling</h2>
+        <p>Many first-order ODEs can be reduced to the form</p>
+        <div class="eq"><span class="body">g(y) y′ = f(x)</span><span class="tag mono">(6)</span></div>
+        <p>by algebra. Separating the variables and integrating on both sides gives</p>
+        <div class="eq"><span class="body">∫ g(y) dy = ∫ f(x) dx + c.</span><span class="tag"></span></div>
+
+        <p class="example">EXAMPLE 2 <em>A separable ODE</em></p>
+        <p>Solve the initial value problem</p>
+        <div class="eq"><span class="body">y′ = 1 + y², &nbsp; y(0) = 0.</span><span class="tag"></span></div>
+        <p><b>Solution.</b> Separation of variables gives</p>
+        <div class="eq"><span class="body"><span class="frac"><span>dy</span><span>1 + y²</span></span> = dx.</span><span class="tag"></span></div>
+        <p>Integration on both sides yields</p>
+        <div class="eq selected"><span class="body">arctan y = x + c.</span><span class="tag mono">(7)</span></div>
+        <p>The initial condition gives <i>c</i> = 0, hence</p>
+        <div class="eq"><span class="body">y = tan x.</span><span class="tag"></span></div>
+        <p class="muted" style="font-size:11px;margin-bottom:0">The solution exists on −π/2 &lt; x &lt; π/2, where tan x is continuous.</p>
+      </div>
+
+      <div class="askbar">
+        <div class="row1">
+          <span class="micro">Ask about eq. (7)</span>
+          <span class="quote mono">arctan y = x + c</span>
+          <button class="ghost" aria-label="Dismiss">×</button>
+        </div>
+        <div class="row2">
+          <label class="askline">
+            <input value="Why is c zero here?" aria-label="Question" />
+            <span class="caret"></span>
+          </label>
+          <button class="chip">Solve</button>
+          <button class="chip active">Explain</button>
+          <button class="chip">Note</button>
+          <button class="primary">Ask ↵</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <span>Drag across a line to ask · ⌘K to locate · ←/→ to step</span>
+      <span class="mono">local forge · 150 dpi</span>
+    </div>
+  </main>
+
+  <aside class="state">
+    <div class="tabs" role="tablist">
+      <button role="tab" class="active">Ask</button>
+      <button role="tab">Steps</button>
+      <button role="tab">Book</button>
+      <button role="tab">Progress</button>
+    </div>
+
+    <section class="panel">
+      <div class="answer-card">
+        <div class="head">
+          <span class="label">Located · §1.3</span>
+          <span class="src mono">p 41</span>
+        </div>
+        <div class="q">Why is c zero here?</div>
+        <div class="a">The initial condition <b>y(0) = 0</b> gives arctan 0 = 0 + c, so <b>c = 0</b>. Hence <b>y = tan x</b>.</div>
+        <div class="acts">
+          <button class="chip">Solve</button>
+          <button class="chip active">Explain</button>
+          <button class="chip">Note</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="player">
+        <div class="head">
+          <span class="label">Example 2 · verified</span>
+          <span class="count">3 <small>/ 4</small></span>
+        </div>
+        <div class="title">A separable ODE</div>
+        <div class="claim">arctan y = x + c</div>
+        <div class="check">Integrate both sides: d/dx arctan x = 1/(1 + x²) <span class="tool mono">sympy</span></div>
+        <div class="dots"><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+        <div class="row">
+          <button class="navbtn">← Prev</button>
+          <button class="navbtn primary2">Next →</button>
+          <span class="spacer"></span>
+          <button class="ghost">Show all</button>
+        </div>
+        <p class="hint">Next: apply the initial condition, c = 0, so y = tan x.</p>
+      </div>
+
+      <div class="steps-list">
+        <div class="block-head"><span class="micro">All steps</span><span class="count mono">4</span></div>
+        <button><span class="n mono">1</span><span>Identify g(y) = 1 + y², f(x) = 1</span><span class="s">✓</span></button>
+        <button><span class="n mono">2</span><span>Separate: dy/(1 + y²) = dx</span><span class="s">✓</span></button>
+        <button class="current"><span class="n mono">3</span><span>Integrate: arctan y = x + c</span><span class="s">←</span></button>
+        <button><span class="n mono">4</span><span>Apply y(0) = 0, so c = 0</span><span class="s"></span></button>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.dataset.theme = "dark";
+  document.getElementById("theme").addEventListener("click", () => {
+    document.documentElement.dataset.theme =
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  });
+  document.querySelectorAll("[data-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+      button.classList.add("active");
+    });
+  });
+  document.querySelectorAll(".deck .card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".deck .card").forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+    });
+  });
+</script>
+</body>
+</html>

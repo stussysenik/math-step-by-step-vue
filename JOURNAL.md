@@ -168,3 +168,20 @@ Visual proof from the real surface at 1440x900 in
 
 Demo book stays local-only and ignored. No push, PR, or reviewer reply —
 publishing remains owner-gated; this change commits locally.
+
+## 2026-11-28 — ask, locate, steps proposed
+
+Owner asked for four reader capabilities: point at the page to ask, locate
+anything and ask, a step-by-step walkthrough, and a whole-book step deck.
+Proposal saved at `docs/mocks/2026-11-28-ask-locate-steps/` with `design.md`,
+`mock.html`, `light.png` and `dark.png`.
+
+Capability map: `textmap` → `locator` → `ask` → `steps` → `stepdeck`. The
+mock shows the selected equation, the page-foot composer, the located answer,
+the 3/4 step player with the full step list, per-section coverage meters and
+the section deck with a refusal.
+
+Two decisions recorded: the line map is forged into `lines/NNNN.json` at
+import, and the deck is built lazily per section plus a manual `Build book`.
+Open question: deck scope — explicit worked examples only (recommended) or
+every end-of-section exercise. No production code until the owner answers.
