@@ -60,23 +60,25 @@
   --z-toast: 50;
   --z-tooltip: 60;
 
-  /* palette — each value declared once, switched by the aliases below */
-  --paper-light: oklch(0.945 0.012 85);
-  --paper-dark: oklch(0.18 0.012 80);
-  --surface-light: oklch(0.925 0.011 85);
-  --surface-dark: oklch(0.22 0.012 80);
-  --raised-light: oklch(0.965 0.009 85);
-  --raised-dark: oklch(0.26 0.012 80);
-  --ink-light: oklch(0.225 0.012 70);
-  --ink-dark: oklch(0.92 0.01 85);
-  --ink-secondary-light: oklch(0.52 0.014 80);
-  --ink-secondary-dark: oklch(0.7 0.015 85);
-  --hairline-light: oklch(0.86 0.008 85);
-  --hairline-dark: oklch(0.32 0.012 80);
-  --accent-light: oklch(0.45 0.055 230);
-  --accent-dark: oklch(0.72 0.07 230);
-  --accent-soft-light: oklch(0.93 0.024 230);
-  --accent-soft-dark: oklch(0.27 0.035 230);
+  /* palette — calm neutral paper and ink, one muted cool accent */
+  --paper-light: oklch(0.985 0.004 250);
+  --paper-dark: oklch(0.20 0.012 250);
+  --surface-light: oklch(0.995 0.002 250);
+  --surface-dark: oklch(0.25 0.012 250);
+  --raised-light: oklch(0.995 0.002 250);
+  --raised-dark: oklch(0.29 0.014 250);
+  --ink-light: oklch(0.24 0.012 250);
+  --ink-dark: oklch(0.94 0.008 250);
+  --ink-secondary-light: oklch(0.48 0.012 250);
+  --ink-secondary-dark: oklch(0.74 0.010 250);
+  --ink-tertiary-light: oklch(0.62 0.010 250);
+  --ink-tertiary-dark: oklch(0.60 0.010 250);
+  --hairline-light: oklch(0.905 0.006 250);
+  --hairline-dark: oklch(0.33 0.010 250);
+  --accent-light: oklch(0.46 0.080 250);
+  --accent-dark: oklch(0.72 0.075 250);
+  --accent-soft-light: oklch(0.965 0.012 250);
+  --accent-soft-dark: oklch(0.27 0.015 250);
   --verified-light: oklch(0.52 0.09 150);
   --verified-dark: oklch(0.78 0.1 150);
   --verified-soft-light: oklch(0.94 0.03 150);
@@ -91,6 +93,7 @@
   --raised: var(--raised-light);
   --ink: var(--ink-light);
   --ink-secondary: var(--ink-secondary-light);
+  --ink-tertiary: var(--ink-tertiary-light);
   --hairline: var(--hairline-light);
   --accent: var(--accent-light);
   --accent-soft: var(--accent-soft-light);
@@ -107,6 +110,7 @@
   --raised: var(--raised-dark);
   --ink: var(--ink-dark);
   --ink-secondary: var(--ink-secondary-dark);
+  --ink-tertiary: var(--ink-tertiary-dark);
   --hairline: var(--hairline-dark);
   --accent: var(--accent-dark);
   --accent-soft: var(--accent-soft-dark);
@@ -124,6 +128,7 @@
     --raised: var(--raised-dark);
     --ink: var(--ink-dark);
     --ink-secondary: var(--ink-secondary-dark);
+    --ink-tertiary: var(--ink-tertiary-dark);
     --hairline: var(--hairline-dark);
     --accent: var(--accent-dark);
     --accent-soft: var(--accent-soft-dark);

@@ -237,3 +237,96 @@ Visual proof from the real surface at 1440x900 in `mss-reader-proof-final/`:
 `04-ask-composer.png`, `05-deck-cards.png`, `06-steps-player.png`,
 `07-dark.png`. Both themes read against the same book. No push, PR or
 reviewer reply — publishing stays owner-gated; this change commits locally.
+
+## 2026-11-28 — interface navigation atlas proposed
+
+Owner asked to mock up the basic navigation of the interface: what you can see
+and do everywhere. Built an interactive navigation atlas at
+`docs/mocks/2026-11-28-interface-navigation/` with `mock.html`, `design.md` and
+three 1440x900 shots (`light.png`, `dark.png`, `index.png`). Target is the web
+app; light base with dark variant.
+
+One JS data model (`GLOBAL` + `SURFACES`) drives the surface shells, the
+Everything index and the bottom readout. Counts derive at render time: 4
+surfaces, 38 zones, 58 verbs (Global 5/7, Solver 6/6, Reader 16/35, Library
+4/3, Study 7/7). Clickable `data-z` zones expose role, contents, invariant and
+verbs; `E` or `/` opens the index, `1–4` switch surface, `T` toggles theme,
+`Esc` clears selection. Verb clicks write `mock trace · <verb>` only — never a
+fake solve or reset.
+
+Four defects found and fixed during DevTools verification: the index omitted
+the 7 global verbs the header counted (added a `Global` group and chrome-zone
+jump targets); five readonly fields lacked `id`/`name`; `E` typed `e` into the
+focused search box (`preventDefault`); zone selection leaked across surface
+switches (cleared in `render()`).
+
+Verified in Chrome at 1440x900: console clean (zero errors, warnings, issues);
+index shows 5 groups / 58 rows / header `4 surfaces · 38 zones · 58 verbs`;
+clicking `Reader` in the Global group switches to `/reader` with all 16 zones;
+final light, dark and index shots captured after the last edit.
+
+No production code, no import, no token or verb added. Owner review gates any
+production move. No push, PR or reviewer reply — publishing stays owner-gated.
+
+## 2026-11-28 — calm navigation atlas proposed
+
+Owner said the first atlas had too much clutter and asked to redesign it around
+constrained-todo thinking and Scandinavian design, in the language of Apple HIG,
+and to decide which text stays and which goes. Built
+`docs/mocks/2026-11-28-navigation-atlas-calm/` with `mock.html`, `design.md` and
+four 1440x900 shots (`light.png`, `everything.png`, `zone.png`, `dark.png`).
+
+Same data model and same facts as the before mock: 4 surfaces, 38 zones, 58
+verbs, counts derived at render time. One primary action per surface — `Solve`,
+`Read`, `Find`, `Review`; every other verb behind a zone disclosure or the
+`Everything` index. Visual direction: neutral OKLCH paper and ink, one muted
+cool accent, system font, 1.5 line-height, 4px-grid spacing, hairlines instead
+of cards. Light base with dark variant proved from the same view.
+
+Text kept: product name, surface names, one summary line per surface, the four
+primary commands, region and zone names, zone roles, `Contains` / `Invariant`,
+`Everything`, `Search`, the derived count, `Light` / `Dark` showing their
+value, and `Trace <verb>`. Text cut: the fake `Session 4f2a91c0` chip,
+`every verb · jump to its zone`, `Go →`, the `mock trace ·` prefix, placeholder
+dashes, hover tags, demo badges and the faithful shell fields.
+
+DevTools verification at 1440x900, console clean throughout: initial Solver
+view with 6 zones and one `Solve`; `e` opens 5 groups / 58 rows / header
+`4 surfaces · 38 zones · 58 verbs`; search `solve` returns 3 rows;
+`Solve Problem` jumps to the expanded `Problem` zone; `fastest` sets Trace;
+`t` toggles dark; `2` opens Reader with 16 zones; `Escape` returns to Solver.
+One copy defect fixed — `1 VERBS` now singularises. All four screenshots
+captured after the final edit and reviewed as images.
+
+Trade-off recorded: this is an information map, not a pixel-faithful shell, and
+its OKLCH tokens are mock-local. No production code or token change. Owner yes
+gates any production move; no push, PR or reviewer reply.
+
+## 2026-11-28 — calm shell adopted in production
+
+Owner approved the calm direction with "honestly yeah do this instead of what
+we have currently" — read as adoption of the calm shell and surface framing,
+not the mock's 58-verb `Everything` atlas. That atlas stays in
+`docs/mocks/2026-11-28-navigation-atlas-calm/`: its verbs are a map, not real
+app actions, and shipping them would fake capability. Engine, verified answers
+and learner events untouched.
+
+Three slices, each verified before the next:
+
+1. Tokens and contract: `packages/design-system/src/tokens.css` moved from warm
+   hue 85 to neutral hue 250, one muted cool accent, `--ink-tertiary-*` for
+   quiet labels; root `DESIGN.md` records the calm direction. `check:grid` and
+   web build exit 0.
+2. Global shell: `apps/web/src/App.vue` rebuilt — brand and a theme button that
+   shows `Light`/`Dark`, four quiet surface tabs with an accent underline. Fake
+   `Session` chip removed. Grid check and web build exit 0.
+3. Surface framing: solver lost its fake session footer, library lost `Open →`,
+   reader lost its duplicate brand, demo badge and duplicate theme control,
+   study gained one primary `Review` button. `pnpm verify` exit 0 — 4
+   typechecks, web build, 69 engine tests, `Grid check PASS`.
+
+Live-surface proof: eight 1440x900 shots from `http://127.0.0.1:5180`, four
+routes in light and dark, at `docs/mocks/2026-11-28-calm-shell-production/`.
+Console clean — zero errors, zero warnings. Verified as images, not just DOM.
+
+Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.

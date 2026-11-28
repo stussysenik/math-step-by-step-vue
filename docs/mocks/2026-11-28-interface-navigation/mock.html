@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Surface atlas — navigation mock</title>
+<style>
+/* Tokens copied verbatim from packages/design-system/src/tokens.css. */
+:root {
+  color-scheme: light;
+  --grid-unit: 4px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --tight: var(--space-1); --gutter: var(--space-2); --gap: var(--space-2);
+  --stage-gutter: var(--space-4); --row: var(--space-5);
+  --layout-max: 1440px; --rail: 280px; --state: 220px;
+  --text-micro: 11px; --text-chrome: 12px; --text-body: 14px; --text-lead: 20px; --text-display: 28px;
+  --leading-micro: 16px; --leading-chrome: 16px; --leading-body: 20px; --leading-lead: 28px; --leading-display: 36px;
+  --radius-sm: 2px; --radius-md: 4px; --radius-lg: 8px; --line: 1px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --dur-fast: 120ms; --dur: 200ms;
+  --z-base: 0; --z-sticky: 10; --z-dropdown: 20; --z-backdrop: 30; --z-modal: 40; --z-toast: 50; --z-tooltip: 60;
+  --paper-light: oklch(0.945 0.012 85); --paper-dark: oklch(0.18 0.012 80);
+  --surface-light: oklch(0.925 0.011 85); --surface-dark: oklch(0.22 0.012 80);
+  --raised-light: oklch(0.965 0.009 85); --raised-dark: oklch(0.26 0.012 80);
+  --ink-light: oklch(0.225 0.012 70); --ink-dark: oklch(0.92 0.01 85);
+  --ink-secondary-light: oklch(0.52 0.014 80); --ink-secondary-dark: oklch(0.7 0.015 85);
+  --hairline-light: oklch(0.86 0.008 85); --hairline-dark: oklch(0.32 0.012 80);
+  --accent-light: oklch(0.45 0.055 230); --accent-dark: oklch(0.72 0.07 230);
+  --accent-soft-light: oklch(0.93 0.024 230); --accent-soft-dark: oklch(0.27 0.035 230);
+  --verified-light: oklch(0.52 0.09 150); --verified-dark: oklch(0.78 0.1 150);
+  --verified-soft-light: oklch(0.94 0.03 150); --verified-soft-dark: oklch(0.27 0.045 150);
+  --refused-light: oklch(0.53 0.12 30); --refused-dark: oklch(0.76 0.11 30);
+  --refused-soft-light: oklch(0.94 0.034 30); --refused-soft-dark: oklch(0.27 0.045 30);
+  --paper: var(--paper-light); --surface: var(--surface-light); --raised: var(--raised-light);
+  --ink: var(--ink-light); --ink-secondary: var(--ink-secondary-light); --hairline: var(--hairline-light);
+  --accent: var(--accent-light); --accent-soft: var(--accent-soft-light);
+  --verified: var(--verified-light); --verified-soft: var(--verified-soft-light);
+  --refused: var(--refused-light); --refused-soft: var(--refused-soft-light);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--paper-dark); --surface: var(--surface-dark); --raised: var(--raised-dark);
+  --ink: var(--ink-dark); --ink-secondary: var(--ink-secondary-light);
+  --hairline: var(--hairline-dark); --accent: var(--accent-dark); --accent-soft: var(--accent-soft-dark);
+  --verified: var(--verified-dark); --verified-soft: var(--verified-soft-dark);
+  --refused: var(--refused-dark); --refused-soft: var(--refused-soft-dark);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font: 400 var(--text-body)/var(--leading-body) -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.micro { font-size: var(--text-micro); line-height: var(--leading-micro); color: var(--ink-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+.serif { font-family: var(--serif); }
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---- global chrome ---- */
+.globalbar {
+  flex: none; height: 40px; display: flex; align-items: center; gap: var(--space-5);
+  padding: 0 var(--space-3); border-bottom: var(--line) solid var(--hairline); background: var(--paper);
+}
+.brand { display: flex; align-items: center; gap: var(--gutter); font-size: var(--text-chrome); font-weight: 600; white-space: nowrap; }
+.mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); font-size: var(--text-body); }
+.sections { display: flex; gap: var(--space-1); flex: 1; }
+.sectiontab {
+  display: inline-flex; align-items: center; height: var(--row); padding: 0 var(--space-3);
+  border-radius: var(--radius-md); color: var(--ink-secondary); font-size: var(--text-chrome);
+  text-decoration: none; border: var(--line) solid transparent; background: none;
+}
+.sectiontab:hover { background: var(--surface); color: var(--ink); }
+.sectiontab[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 600; }
+.tools { display: flex; gap: var(--gutter); }
+.chip { height: var(--row); padding: 0 var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); color: var(--ink-secondary); font-size: var(--text-micro); }
+.chip:hover, .chip.on { border-color: var(--accent); color: var(--ink); }
+.chip.on { background: var(--accent-soft); }
+
+/* ---- atlas context bar ---- */
+.contextbar {
+  flex: none; height: var(--space-6); display: flex; align-items: center; gap: var(--space-4);
+  padding: 0 var(--space-4); border-bottom: var(--line) solid var(--hairline); background: var(--raised);
+}
+.contextbar .route { color: var(--accent); font-size: var(--text-chrome); }
+.contextbar .keys { margin-left: auto; }
+.stage { flex: 1; min-height: 0; overflow: auto; padding: var(--space-4); }
+.stage-inner { max-width: var(--layout-max); margin: 0 auto; min-height: 100%; }
+
+/* ---- zone overlay ---- */
+.z { position: relative; outline: var(--line) solid transparent; outline-offset: var(--space-1); border-radius: var(--radius-md); transition: outline-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.z:hover { outline-color: var(--hairline); }
+.z.sel { outline-color: var(--accent); background: color-mix(in oklch, var(--accent-soft) 25%, transparent); }
+.z > .tag {
+  position: absolute; top: calc(-1 * var(--space-2)); right: var(--space-1); z-index: var(--z-sticky);
+  font: 600 var(--text-micro)/var(--leading-micro) "SF Mono", ui-monospace, Menlo, monospace;
+  color: var(--ink-secondary); background: var(--raised); border: var(--line) solid var(--hairline);
+  border-radius: var(--radius-sm); padding: 0 var(--space-1); opacity: 0; transition: opacity var(--dur) var(--ease);
+}
+.z:hover > .tag, .z.sel > .tag { opacity: 1; }
+.z.sel > .tag { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+.z > .tag::after { content: " " attr(data-label); font-weight: 400; }
+
+/* ---- generic surface grid ---- */
+.surface { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) var(--state); gap: var(--space-4); align-items: start; }
+.rail, .work, .statecol { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.block { border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); padding: var(--space-3); }
+.block-head, .head { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); }
+.count { font-size: var(--text-micro); color: var(--ink-secondary); }
+.value { font-size: var(--text-body); }
+.small { font-size: var(--text-chrome); }
+.message { color: var(--ink-secondary); font-size: var(--text-chrome); padding: var(--space-2) 0; }
+.footer { color: var(--ink-secondary); }
+.rowlist { display: flex; flex-direction: column; gap: var(--space-1); }
+.rowbtn { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; height: var(--row); padding: 0 var(--space-2); border: var(--line) solid transparent; border-radius: var(--radius-md); background: none; text-align: left; font-size: var(--text-chrome); }
+.rowbtn:hover, .rowbtn.active { background: var(--raised); border-color: var(--hairline); }
+.rowbtn.active .mono { color: var(--accent); }
+.tagchip { display: inline-block; padding: 0 var(--space-1); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); font-size: var(--text-micro); color: var(--ink-secondary); }
+.badge { font-size: var(--text-micro); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.badge.verified { color: var(--verified); background: var(--verified-soft); }
+.badge.refused { color: var(--refused); background: var(--refused-soft); }
+.input { width: 100%; padding: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-body); }
+.action { height: var(--row); padding: 0 var(--space-3); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-chrome); }
+.action:hover { border-color: var(--accent); }
+.primary { height: var(--row); padding: 0 var(--space-3); border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--accent); color: var(--paper); font-size: var(--text-chrome); font-weight: 600; }
+.ghost { border: 0; background: none; color: var(--accent); font-size: var(--text-chrome); padding: 0; }
+.meter { display: inline-flex; gap: 1px; }
+.meter i { width: var(--space-2); height: var(--space-1); background: var(--hairline); border-radius: var(--radius-sm); }
+.meter i.v { background: var(--verified); }
+.meter i.r { background: var(--refused); }
+.bar { height: var(--space-1); background: var(--hairline); border-radius: var(--radius-sm); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+
+/* ---- solver ---- */
+.modes { display: flex; gap: var(--space-1); }
+.mode { height: var(--row); padding: 0 var(--space-3); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-chrome); color: var(--ink-secondary); }
+.mode.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.editorrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.final { font: 600 var(--text-lead)/var(--leading-lead) "SF Mono", ui-monospace, Menlo, monospace; }
+.timeline { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.timeline li { display: flex; gap: var(--space-2); }
+.dot { display: grid; place-items: center; width: var(--space-5); height: var(--space-5); border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: var(--text-micro); }
+.stepdetail { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.stepdetail code { font-size: var(--text-chrome); color: var(--ink-secondary); overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- reader ---- */
+.reader .topbar2 {
+  display: flex; align-items: center; gap: var(--space-2); height: var(--space-7);
+  border: var(--line) solid var(--hairline); border-bottom: 0; background: var(--raised);
+  padding: 0 var(--space-3); border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.reader .brand2 { font-family: var(--serif); font-size: var(--text-lead); font-weight: 600; white-space: nowrap; }
+.reader .brand2 span { color: var(--accent); }
+.booktitle { font-size: var(--text-chrome); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.locate { display: flex; align-items: center; gap: var(--space-2); height: var(--row); padding: 0 var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); min-width: 0; }
+.locate input { border: 0; outline: 0; background: none; width: 100%; font-size: var(--text-chrome); }
+.iconkey { font-size: var(--text-micro); color: var(--accent); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+.segment { display: flex; border: var(--line) solid var(--hairline); border-radius: var(--radius-md); overflow: hidden; }
+.segment button { height: calc(var(--row) - var(--line)); padding: 0 var(--space-2); border: 0; border-right: var(--line) solid var(--hairline); background: var(--paper); font-size: var(--text-micro); color: var(--ink-secondary); }
+.segment button:last-child { border-right: 0; }
+.segment button.on { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.spacer { flex: 1; }
+.pager, .zoom { display: flex; align-items: center; gap: var(--space-1); }
+.iconbtn { width: var(--row); height: var(--row); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); color: var(--ink-secondary); font-size: var(--text-chrome); }
+.pageinput { width: 44px; height: var(--row); text-align: center; border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-chrome); }
+.readerbody { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) var(--state); gap: var(--space-4); align-items: start; }
+.readerbody .block { border-radius: var(--radius-md); }
+.paperpage { border: var(--line) solid var(--hairline); background: var(--raised); border-radius: var(--radius-md); min-height: 360px; padding: var(--space-5); position: relative; display: flex; flex-direction: column; gap: var(--space-4); }
+.paperpage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: radial-gradient(circle, var(--hairline) var(--line), transparent var(--line));
+  background-size: var(--space-4) var(--space-4);
+}
+.paperpage h2 { font: 600 var(--text-lead)/var(--leading-lead) var(--serif); margin: 0; }
+.eqline { font: 400 var(--text-lead)/var(--leading-lead) var(--serif); }
+.eqline.sel { background: var(--accent-soft); border-radius: var(--radius-sm); box-shadow: 0 0 0 var(--space-1) var(--accent-soft); }
+.pinline { position: absolute; width: var(--space-5); height: var(--space-5); border-radius: 50%; background: var(--accent); color: var(--paper); display: grid; place-items: center; font-size: var(--text-micro); }
+.readerbody .statecol { gap: var(--gutter); }
+.tabset { display: flex; flex-wrap: wrap; gap: 1px; border-bottom: var(--line) solid var(--hairline); }
+.tabset button { padding: var(--space-1) var(--space-2); border: 0; border-bottom: 2px solid transparent; background: none; font-size: var(--text-micro); color: var(--ink-secondary); }
+.tabset button.on { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+.panel { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-2); }
+.panel .answer-card { border: var(--line) solid var(--hairline); border-radius: var(--radius-md); padding: var(--space-2); background: var(--raised); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.stat { display: flex; flex-direction: column; }
+.stat b { font: 600 var(--text-lead)/var(--leading-lead) "SF Mono", ui-monospace, Menlo, monospace; }
+.stat span { font-size: var(--text-micro); color: var(--ink-secondary); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.chiplet { padding: var(--space-1) var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-lg); background: var(--paper); font-size: var(--text-micro); }
+.chiplet.on { border-color: var(--accent); background: var(--accent-soft); }
+.player { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-chrome); }
+.promptbox { margin: 0; font-size: var(--text-micro); line-height: var(--leading-body); color: var(--ink-secondary); background: var(--raised); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); padding: var(--space-2); white-space: pre-wrap; }
+
+/* ---- library ---- */
+.table { display: flex; flex-direction: column; gap: var(--space-1); }
+.table .rowbtn { height: 44px; }
+.table .topic { width: 96px; flex: none; color: var(--ink-secondary); font-size: var(--text-micro); text-transform: uppercase; letter-spacing: 0.04em; }
+.table .statement { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table .concepts { display: flex; gap: var(--space-1); }
+.table .source { width: 92px; flex: none; text-align: right; }
+
+/* ---- everything index ---- */
+.everything { display: flex; flex-direction: column; gap: var(--space-4); }
+.everyhead { display: flex; align-items: flex-end; gap: var(--space-4); border-bottom: var(--line) solid var(--hairline); padding-bottom: var(--space-3); }
+.everytitle { font: 600 var(--text-display)/var(--leading-display) var(--serif); margin: 0; }
+.everybody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.everygroup { border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
+.everygroup h3 { margin: 0; padding: var(--space-2) var(--space-3); border-bottom: var(--line) solid var(--hairline); font-size: var(--text-chrome); font-weight: 600; }
+.verbrow { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: var(--space-2) var(--space-3); border: 0; border-bottom: var(--line) solid var(--hairline); background: none; text-align: left; font-size: var(--text-chrome); }
+.verbrow:last-child { border-bottom: 0; }
+.verbrow:hover { background: var(--raised); }
+.verbrow .vname { min-width: 132px; font-weight: 600; }
+.verbrow .vzone { flex: 1; color: var(--ink-secondary); font-size: var(--text-micro); }
+.verbrow .vgo { color: var(--accent); font-size: var(--text-micro); }
+.everyempty { padding: var(--space-4); color: var(--ink-secondary); font-size: var(--text-chrome); }
+
+/* ---- readout inspector ---- */
+.readout { flex: none; border-top: var(--line) solid var(--hairline); background: var(--raised); }
+.rohead { display: flex; align-items: center; gap: var(--space-3); height: var(--space-6); padding: 0 var(--space-4); border-bottom: var(--line) solid var(--hairline); }
+.rohead .title { font-size: var(--text-chrome); font-weight: 600; }
+.rohead .trace { margin-left: auto; font-size: var(--text-micro); color: var(--accent); }
+.rogrid { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr; gap: var(--space-4); padding: var(--space-3) var(--space-4); height: var(--space-9); }
+.rogrid > div { min-width: 0; }
+.rogrid p { margin: var(--space-1) 0 0; font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.rocontents { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.rocontents span { font-size: var(--text-micro); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); padding: 0 var(--space-1); color: var(--ink-secondary); }
+.ROverbs { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.roverb { height: var(--space-5); padding: 0 var(--space-2); border: var(--line) solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); font-size: var(--text-micro); }
+
+/* ---- reveal ---- */
+.surface > *, .readerbody > *, .everybody > * { animation: rise var(--dur) var(--ease) both; }
+.surface > :nth-child(2), .readerbody > :nth-child(2), .everybody > :nth-child(2) { animation-delay: 60ms; }
+.surface > :nth-child(3), .readerbody > :nth-child(3) { animation-delay: 120ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--space-1)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="globalbar">
+    <div class="brand z" data-z="g-brand"><span class="tag" data-label="Brand"></span><span class="mark">∫</span><span>math-step-by-step</span></div>
+    <nav class="sections z" data-z="g-nav" aria-label="Surfaces"><span class="tag" data-label="Surfaces"></span></nav>
+    <div class="tools">
+      <button class="chip z" data-z="g-every"><span class="tag" data-label="Index"></span>Everything</button>
+      <button class="chip z" data-z="g-session"><span class="tag" data-label="Session"></span>Session 4f2a91c0</button>
+      <button class="chip z" data-z="g-theme"><span class="tag" data-label="Theme"></span>Light</button>
+    </div>
+  </header>
+
+  <div class="contextbar">
+    <span class="micro">Surface atlas</span>
+    <span class="route mono" id="route">/solve</span>
+    <span class="micro" id="counts"></span>
+    <span class="keys micro mono">1–4 surfaces · E index · / search · T theme · Esc clear</span>
+  </div>
+
+  <main class="stage"><div class="stage-inner" id="stage"></div></main>
+
+  <footer class="readout">
+    <div class="rohead">
+      <span class="micro">Inspect</span>
+      <span class="title mono" id="ro-title">Solver · surface</span>
+      <span class="micro" id="ro-region">—</span>
+      <span class="trace" id="ro-trace"></span>
+    </div>
+    <div class="rogrid">
+      <div><div class="micro">Role</div><p id="ro-role"></p></div>
+      <div><div class="micro">Contents</div><div class="rocontents" id="ro-contents"></div></div>
+      <div><div class="micro">Invariant</div><p id="ro-invariant"></p></div>
+      <div><div class="micro">Verbs</div><div class="ROverbs" id="ro-verbs"></div></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const z = (id, label, region, role, contents, invariant, verbs = []) =>
+  ({ id, label, region, role, contents, invariant, verbs });
+
+const GLOBAL = [
+  z("g-brand", "Brand", "Global", "Product identity", ["∫ mark", "math-step-by-step"], "Present on every surface", []),
+  z("g-nav", "Surfaces", "Global", "Surface switch", ["Solver /solve", "Reader /reader", "Library /library", "Study /study"], "One surface active; route matches tab", ["Solver", "Reader", "Library", "Study"]),
+  z("g-every", "Everything", "Global", "Capability index", ["search", "verbs by surface", "jump to zone"], "Every verb reachable from here", ["Open index"]),
+  z("g-session", "Session", "Global", "Session identity", ["8-character id", "reset control"], "Same id across surfaces until reset", ["Reset session"]),
+  z("g-theme", "Theme", "Global", "Theme", ["Light / Dark"], "Light is base; dark proved against it", ["Toggle theme"]),
+];
+
+const SURFACES = {
+  solve: {
+    label: "Solver", route: "/solve",
+    summary: "One verified answer per claim, with steps and a self-check",
+    zones: [
+      z("s-chain", "Path", "Controls", "Problem lineage", ["prerequisite chip", "current topic", "successor chip"], "Selecting a chip loads that problem", ["Select problem"]),
+      z("s-editor", "Problem", "Work", "Claim input", ["textarea", "Ctrl+Enter hint", "mode group", "Solve"], "Empty input disables Solve", ["clearest", "fastest", "Solve"]),
+      z("s-answer", "Answer", "Work", "Verified answer", ["badge", "step_count", "answer", "step timeline", "refusal reason"], "Only engine-checked steps appear; refusal carries a reason", ["Show all steps"]),
+      z("s-state", "State", "State", "Answer state", ["Mode", "Steps", "Badge", "Source · license", "concept tags"], "Values mirror the active answer", []),
+      z("s-check", "Check", "State", "Self-check", ["Your answer", "Check", "correct / incorrect", "expected", "reason"], "Check needs an answer and an active result", ["Check"]),
+      z("s-footer", "Provenance", "Work", "Verification source", ["SymPy", "local", "free", "session id"], "Verification stays local and free", []),
+    ],
+  },
+  reader: {
+    label: "Reader", route: "/reader",
+    summary: "A book page as the input: point, locate, walk steps, build decks",
+    zones: [
+      z("r-ident", "Book", "Reader bar", "Book identity", ["math·step", "title", "Demo badge"], "Badge reports book load state", []),
+      z("r-locate", "Locate", "Reader bar", "Reference resolver", ["⌘K", "reference input", "resolved page"], "p 41 / §1.3 / eq (7) resolve locally", ["Locate"]),
+      z("r-mode", "Mode", "Reader bar", "Page interaction", ["Point", "Read", "Study", "Drill"], "One mode; Point arms line drag, Study arms pins", ["Point", "Read", "Study", "Drill"]),
+      z("r-pager", "Pager", "Reader bar", "Page navigation", ["←", "page input", "page count", "→"], "Page stays within 1…page_count", ["Previous page", "Set page", "Next page"]),
+      z("r-zoom", "Zoom", "Reader bar", "Page scale", ["−", "percent", "+"], "Zoom is shown as a value", ["Zoom out", "Zoom in"]),
+      z("r-theme", "Theme", "Reader bar", "Theme", ["◐"], "Same token set as global theme", ["Toggle theme"]),
+      z("r-shelf", "Shelf", "Rail", "Book source", ["book cards", "page / section counts", "Open", "Import PDF"], "Import is local; no remote corpus", ["Open book", "Import PDF"]),
+      z("r-toc", "Contents", "Rail", "Section map", ["TOC entries", "coverage meters"], "Coverage counts verified and refused; no silent gaps", ["Jump to section"]),
+      z("r-find", "Find", "Rail", "Reference results", ["p · section · snippet", "hit count"], "No matches is an honest empty state", ["Jump to hit"]),
+      z("r-stage", "Page", "Work", "Source page", ["section title", "folio", "page image", "pin layer", "line layer"], "Missing line map offers re-import, never a misaligned overlay", ["Pin spot", "Drag select"]),
+      z("r-tabs", "Panels", "State", "Study panels", ["Study", "Steps", "Deck", "Tutor", "Progress"], "One panel visible", ["Study", "Steps", "Deck", "Tutor", "Progress"]),
+      z("r-study", "Study", "State", "Located answer", ["located lines", "refusal", "ask composer"], "Explain quotes lines; never fabricates", ["Solve", "Explain", "Note"]),
+      z("r-steps", "Steps", "State", "Step player", ["n / total", "claim", "check", "tool", "Prev / Next", "Show all"], "Steps are engine-verified; refusal shows why", ["Prev", "Next", "Show all", "Pin step"]),
+      z("r-deck", "Deck", "State", "Book step deck", ["coverage", "Build book", "section cards"], "verified + refused + pending = examples", ["Build book", "Open card"]),
+      z("r-tutor", "Tutor", "State", "Prompt export", ["prompt chips", "prompt text", "copy"], "The answer stays engine-verified", ["Select prompt", "Copy prompt + answer"]),
+      z("r-progress", "Progress", "State", "Session packet", ["stats", "weak pages", "packet", "copy"], "An empty packet says so", ["Copy packet", "Jump to weak page"]),
+    ],
+  },
+  library: {
+    label: "Library", route: "/library",
+    summary: "Browse the local problem corpus and open a problem to solve",
+    zones: [
+      z("l-filter", "Filter", "Controls", "Corpus filter", ["search input"], "Empty query shows the full corpus", ["Filter"]),
+      z("l-topics", "Topics", "Controls", "Topic facet", ["All", "topic names", "counts"], "One topic active", ["Select topic"]),
+      z("l-table", "Problems", "Work", "Corpus", ["topic", "statement", "concepts", "source · license", "Open"], "Rows are solve inputs; textbook pages are never corpus", ["Open problem"]),
+      z("l-state", "State", "State", "Filter state", ["Shown", "Corpus", "Topic"], "Shown ≤ Corpus", []),
+    ],
+  },
+  study: {
+    label: "Study", route: "/study",
+    summary: "Folded learner state, weak pages and exportable notes",
+    zones: [
+      z("t-session", "Session", "Controls", "Session control", ["id", "Refresh", "Reset session"], "Reset returns to factory state", ["Refresh", "Reset session"]),
+      z("t-export", "Export", "Controls", "Export", ["Copy context", "Copy notes"], "Disabled when nothing to copy", ["Copy context", "Copy notes"]),
+      z("t-context", "Context", "Work", "Folded state", ["context text"], "Derived from the append-only events table", []),
+      z("t-metrics", "Metrics", "Work", "Progress", ["Pages", "Time", "Solves", "Own answers", "Reveals", "Spots"], "Counts derive from events", []),
+      z("t-weak", "Weak pages", "Work", "Review queue", ["page", "section", "reason", "Open"], "Empty state says None recorded", ["Open page"]),
+      z("t-notes", "Annotations", "Work", "Spot notes", ["page", "section", "badge", "note", "problem"], "Empty state says No annotations", ["Open page"]),
+      z("t-state", "State", "State", "Learner state", ["Subject", "Last page", "Next page", "Checks", "Notes"], "Next page follows last page", ["Open next page"]),
+    ],
+  },
+};
+
+const ALL = [...GLOBAL, ...Object.values(SURFACES).flatMap(s => s.zones)];
+const BY_ID = new Map(ALL.map(item => [item.id, item]));
+const surfaceOf = new Map(Object.entries(SURFACES).flatMap(([key, s]) => s.zones.map(zone => [zone.id, key])));
+
+let current = "solve";
+let everything = false;
+let selected = null;
+
+function zone(id) {
+  return `<i class="tag" data-label="${id.replace(/^[a-z]-/, "").toUpperCase()}"></i>`;
+}
+function wrap(id, content, cls = "") {
+  return `<div class="z ${cls}" data-z="${id}">${zone(id)}${content}</div>`;
+}
+function nav() {
+  return Object.entries(SURFACES).map(([key, s], i) =>
+    `<button class="sectiontab" data-surface="${key}" aria-current="${!everything && current === key ? "page" : "false"}">${i + 1} ${s.label}</button>`
+  ).join("");
+}
+
+const templates = {
+  solve: () => `
+  <div class="surface solve">
+    ${wrap("s-chain", `<div class="micro">Problem path</div><div class="rowlist">
+      <button class="rowbtn" data-v="Select problem">← linear equations <span class="mono">L1</span></button>
+      <button class="rowbtn active" data-v="Select problem"><span>quadratics</span><span class="mono">L2</span></button>
+      <button class="rowbtn" data-v="Select problem">systems → <span class="mono">L3</span></button>
+    </div>`, "rail block")}
+    <section class="work">
+      ${wrap("s-editor", `<div class="head"><span class="micro">Problem</span><span class="mono micro">Ctrl+Enter</span></div>
+        <textarea class="input mono" name="claim" aria-label="Problem" rows="2" readonly>x^2 - 5*x + 6 = 0</textarea>
+        <div class="editorrow"><div class="modes">
+          <button class="mode on" data-v="clearest">clearest</button>
+          <button class="mode" data-v="fastest">fastest</button>
+        </div><button class="primary" data-v="Solve">Solve</button></div>`, "block")}
+      ${wrap("s-answer", `<div class="head" style="margin-bottom:var(--space-3)"><span class="badge verified">verified</span><span class="mono micro">4 steps · clearest</span></div>
+        <div class="final">x = 2 · x = 3</div>
+        <ol class="timeline">
+          <li><span class="dot">1</span><span class="stepdetail"><span class="claim">Rewrite to x² − 5x + 6 = 0</span><code>polynomial.normal_form</code></span></li>
+          <li><span class="dot">2</span><span class="stepdetail"><span class="claim">Factor into (x − 2)(x − 3)</span><code>poly.factor_list</code></span></li>
+          <li><span class="dot">3</span><span class="stepdetail"><span class="claim">Apply the zero-product rule</span><code>eq.zero_product</code></span></li>
+          <li><span class="dot">4</span><span class="stepdetail"><span class="claim">Substitute both roots</span><code>sympy.simplify</code></span></li>
+        </ol>
+        <button class="ghost" data-v="Show all steps" style="margin-top:var(--space-3)">Show all steps</button>`, "block")}
+      ${wrap("s-footer", `<div class="footer micro">SymPy · local · free · 4f2a91c0</div>`)}
+    </section>
+    <aside class="statecol">
+      ${wrap("s-state", `<div class="rowlist">
+        <div class="block-head"><span class="micro">Mode</span><span class="value">clearest</span></div>
+        <div class="block-head"><span class="micro">Steps</span><span class="value mono">4</span></div>
+        <div class="block-head"><span class="micro">Badge</span><span class="badge verified">verified</span></div>
+        <div class="micro">Source</div><div class="value small">exercise · CC BY 4.0</div>
+        <div class="chips"><span class="tagchip">factorization</span><span class="tagchip">roots</span></div>
+      </div>`, "block")}
+      ${wrap("s-check", `<div class="micro">Your answer</div><input class="input mono" name="answer" aria-label="Your answer" value="2, 3" readonly style="margin-top:var(--space-2)">
+        <button class="action" data-v="Check" style="margin-top:var(--space-2)">Check</button>
+        <div class="editorrow" style="margin-top:var(--space-2)"><span class="badge verified">correct</span><span class="mono micro">expected 2, 3</span></div>`, "block")}
+    </aside>
+  </div>`,
+
+  reader: () => `
+  <div class="reader">
+    ${wrap("r-ident", `<div class="readerbody" style="display:block">
+      <header class="topbar2">
+        <div class="brand2">math<span>·</span>step</div>
+        <span class="booktitle">Kreyszig · Advanced Engineering Mathematics</span>
+        <span class="badge verified">Demo</span>
+        ${wrap("r-locate", `<label class="locate"><span class="iconkey mono">⌘K</span><input name="locate" value="§1.3 · p 41 · eq (7)" readonly aria-label="Locate book"><span class="mono micro">p 41</span></label>`)}
+        ${wrap("r-mode", `<div class="segment"><button class="on" data-v="Point">Point</button><button data-v="Read">Read</button><button data-v="Study">Study</button><button data-v="Drill">Drill</button></div>`)}
+        <span class="spacer"></span>
+        ${wrap("r-pager", `<div class="pager"><button class="iconbtn" data-v="Previous page">←</button><input class="pageinput mono" name="page" aria-label="Page" value="41" readonly><span class="mono micro">/ 1283</span><button class="iconbtn" data-v="Next page">→</button></div>`)}
+        ${wrap("r-zoom", `<div class="zoom"><button class="iconbtn" data-v="Zoom out">−</button><span class="mono micro">125%</span><button class="iconbtn" data-v="Zoom in">+</button></div>`)}
+        ${wrap("r-theme", `<button class="iconbtn" data-v="Toggle theme" aria-label="Toggle theme">◐</button>`)}
+      </header></div>`)}
+    <div class="readerbody" style="margin-top:var(--space-3)">
+      <aside class="rail">
+        ${wrap("r-shelf", `<div class="block-head"><span class="micro">Shelf</span><span class="mono count">1</span></div>
+          <div class="rowlist"><button class="rowbtn active" data-v="Open book"><span>Kreyszig · 10th</span><span class="mono micro">1283 p</span></button></div>
+          <button class="ghost" data-v="Import PDF" style="margin-top:var(--space-2)">＋ Import PDF</button>`, "block")}
+        ${wrap("r-toc", `<div class="block-head"><span class="micro">Contents</span><span class="mono count">223</span></div>
+          <div class="rowlist"><button class="rowbtn active" data-v="Jump to section"><span>1.3 · Linear ODEs</span><span class="meter"><i class="v"></i><i class="v"></i><i class="v"></i><i class="r"></i><i></i></span></button>
+          <button class="rowbtn" data-v="Jump to section"><span>1.4 · Separable</span><span class="micro">—</span></button>
+          <button class="rowbtn" data-v="Jump to section"><span>1.5 · Exact</span><span class="micro">—</span></button></div>`, "block")}
+        ${wrap("r-find", `<div class="block-head"><span class="micro">Find · ref</span><span class="mono count">21</span></div>
+          <div class="rowlist"><button class="rowbtn" data-v="Jump to hit"><span>p41 · 1.3</span><span class="mono micro">eq (7)</span></button>
+          <button class="rowbtn" data-v="Jump to hit"><span>p44 · 1.3</span><span class="mono micro">fig 1.2</span></button></div>`, "block")}
+      </aside>
+      <section class="work">
+        ${wrap("r-stage", `<div class="head"><span class="micro">1.3 · Linear first-order ODEs</span><span class="mono micro">p 41 / 1283</span></div>
+          <div class="paperpage" style="margin-top:var(--space-2)">
+            <h2>First-order linear equations</h2>
+            <p class="micro">EXAMPLE 7 · Solve the initial value problem</p>
+            <p class="eqline sel">y′ + 2y = e<sup>−x</sup>, &nbsp; y(0) = 1</p>
+            <p class="eqline">Integrating factor: μ = e<sup>2x</sup></p>
+            <p class="eqline">Solution: y = e<sup>−x</sup> + C e<sup>−2x</sup></p>
+            <span class="pinline" style="right:var(--space-5);bottom:var(--space-5)">1</span>
+          </div>`)}
+      </section>
+      <aside class="statecol">
+        ${wrap("r-tabs", `<div class="tabset"><button class="on" data-v="Study">Study</button><button data-v="Steps">Steps</button><button data-v="Deck">Deck</button><button data-v="Tutor">Tutor</button><button data-v="Progress">Progress</button></div>`, "block")}
+        ${wrap("r-study", `<div class="panel"><span class="micro">Located · 1.3</span>
+          <div class="answer-card"><button class="ghost" data-v="Solve">Solve</button><span class="micro"> · </span><button class="ghost" data-v="Explain">Explain</button><span class="micro"> · </span><button class="ghost" data-v="Note">Note</button>
+          <p class="small">Selected line quoted above. Located answer stays on the page.</p></div></div>`, "block")}
+        ${wrap("r-steps", `<div class="panel"><div class="player"><span class="mono">2 / 4</span><span class="badge verified">verified</span></div>
+          <div class="answer-card"><span class="claim">Multiply by μ = e<sup>2x</sup></span><code class="mono micro">(e<sup>2x</sup>y)′ = e<sup>x</sup></code></div>
+          <div class="editorrow"><button class="ghost" data-v="Prev">← Prev</button><button class="ghost" data-v="Next">Next →</button><button class="ghost" data-v="Show all">Show all</button></div></div>`, "block")}
+        ${wrap("r-deck", `<div class="panel"><div class="editorrow"><span class="micro">Coverage</span><span class="mono micro">1 verified · 1 refused</span></div>
+          <div class="bar"><i style="width:50%"></i></div>
+          <div class="chips"><span class="chiplet">EXAMPLE 7 · 4 steps</span><span class="chiplet">EXAMPLE 8 · refusal</span></div>
+          <button class="ghost" data-v="Build book">Build book</button></div>`, "block")}
+        ${wrap("r-tutor", `<div class="panel"><div class="chips"><span class="chiplet on">clearest</span><span class="chiplet">exam drill</span></div>
+          <pre class="promptbox">Explain each step using the section definitions. Keep the answer engine-verified.</pre>
+          <button class="ghost" data-v="Copy prompt + answer">Copy prompt + answer</button></div>`, "block")}
+        ${wrap("r-progress", `<div class="panel"><div class="stats">
+          <div class="stat"><b>7</b><span>pages visited</span></div><div class="stat"><b>18m</b><span>study time</span></div>
+          <div class="stat"><b>3 / 1</b><span>verified / refused</span></div><div class="stat"><b>2 · 1</b><span>spots · notes</span></div></div>
+          <div class="chips"><span class="chiplet">p41 · substitution</span></div>
+          <button class="ghost" data-v="Copy packet">Copy packet</button></div>`, "block")}
+      </aside>
+    </div>
+  </div>`,
+
+  library: () => `
+  <div class="surface library">
+    ${wrap("l-filter", `<div class="micro">Filter</div><input class="input mono" name="filter" aria-label="Filter" value="topic, term, concept" readonly style="margin-top:var(--space-2)">`, "block rail")}
+    ${wrap("l-topics", `<div class="micro">Topics</div><div class="rowlist" style="margin-top:var(--space-2)">
+      <button class="rowbtn active" data-v="Select topic"><span>All</span><span class="mono micro">24</span></button>
+      <button class="rowbtn" data-v="Select topic"><span>algebra</span><span class="mono micro">9</span></button>
+      <button class="rowbtn" data-v="Select topic"><span>calculus</span><span class="mono micro">8</span></button>
+      <button class="rowbtn" data-v="Select topic"><span>ode</span><span class="mono micro">7</span></button></div>`, "block rail")}
+    <section class="work">
+      ${wrap("l-table", `<div class="head"><span class="micro">Problems</span><span class="mono count">24</span></div>
+        <div class="table" style="margin-top:var(--space-2)">
+        <button class="rowbtn" data-v="Open problem"><span class="topic">algebra</span><span class="statement mono">x^2 - 5*x + 6 = 0</span><span class="concepts"><span class="tagchip">roots</span></span><span class="source micro">exercise · CC BY 4.0</span><span class="mono micro">Open →</span></button>
+        <button class="rowbtn" data-v="Open problem"><span class="topic">calculus</span><span class="statement mono">d/dx (x^3 sin x)</span><span class="concepts"><span class="tagchip">product rule</span></span><span class="source micro">exercise · CC BY 4.0</span><span class="mono micro">Open →</span></button>
+        <button class="rowbtn" data-v="Open problem"><span class="topic">ode</span><span class="statement mono">y′ + 2y = e^(−x)</span><span class="concepts"><span class="tagchip">integrating factor</span></span><span class="source micro">exercise · CC BY 4.0</span><span class="mono micro">Open →</span></button>
+        </div>`, "block")}
+    </section>
+    <aside class="statecol">
+      ${wrap("l-state", `<div class="block-head"><span class="micro">Shown</span><span class="mono value">24</span></div>
+        <div class="block-head"><span class="micro">Corpus</span><span class="mono value">24</span></div>
+        <div class="block-head"><span class="micro">Topic</span><span class="value">All</span></div>
+        <div class="footer micro" style="margin-top:var(--space-4)">SymPy · local · free</div>`, "block")}
+    </aside>
+  </div>`,
+
+  study: () => `
+  <div class="surface study">
+    ${wrap("t-session", `<div class="micro">Session</div><div class="mono value" style="margin-bottom:var(--space-2)">4f2a91c0…</div>
+      <button class="action" data-v="Refresh">Refresh</button>
+      <button class="action" data-v="Reset session" style="margin-top:var(--space-1)">Reset session</button>`, "block rail")}
+    ${wrap("t-export", `<div class="micro">Export</div>
+      <button class="action" data-v="Copy context" style="margin-top:var(--space-2)">Copy context</button>
+      <button class="action" data-v="Copy notes" style="margin-top:var(--space-1)">Copy notes</button>
+      <div class="block-head" style="margin-top:var(--space-4)"><span class="micro">Notes</span><span class="mono value">1</span></div>`, "block rail")}
+    <section class="work">
+      ${wrap("t-context", `<div class="head"><span class="micro">Learner context</span><span class="micro">derived</span></div>
+        <pre class="promptbox" style="margin-top:var(--space-2)">pages_visited = 7 · study_seconds = 1080
+solves verified 3 · refused 1
+weak_pages: p41 substitution</pre>`, "block")}
+      ${wrap("t-metrics", `<div class="stats">
+        <div class="stat"><b>7</b><span>Pages</span></div><div class="stat"><b>18m</b><span>Time</span></div>
+        <div class="stat"><b>3/4</b><span>Solves</span></div><div class="stat"><b>75%</b><span>Own answers</span></div>
+        <div class="stat"><b>2</b><span>Reveals</span></div><div class="stat"><b>2</b><span>Spots</span></div></div>`, "block")}
+      ${wrap("t-weak", `<div class="head"><span class="micro">Weak pages</span><span class="mono count">1</span></div>
+        <button class="rowbtn" data-v="Open page" style="margin-top:var(--space-2)"><span class="mono">p41</span><span>1.3 · Linear ODEs</span><span class="micro">substitution</span><span class="micro">Open →</span></button>`, "block")}
+      ${wrap("t-notes", `<div class="head"><span class="micro">Annotations</span><span class="mono count">1</span></div>
+        <button class="rowbtn" data-v="Open page" style="margin-top:var(--space-2)"><span class="mono">p41</span><span>1.3 · spot 1</span><span class="badge verified">verified</span></button>
+        <p class="small">Check the integrating factor sign.</p>`, "block")}
+    </section>
+    <aside class="statecol">
+      ${wrap("t-state", `<div class="block-head"><span class="micro">Subject</span><span class="value">ODE</span></div>
+        <div class="block-head"><span class="micro">Last page</span><span class="mono value">41</span></div>
+        <div class="block-head"><span class="micro">Next page</span><button class="ghost" data-v="Open next page">44</button></div>
+        <div class="block-head"><span class="micro">Checks</span><span class="mono value">3/4</span></div>
+        <div class="block-head"><span class="micro">Notes</span><span class="mono value">1</span></div>
+        <div class="footer micro" style="margin-top:var(--space-4)">SymPy · local · free</div>`, "block")}
+    </aside>
+  </div>`,
+};
+
+function everGroup(label, zones) {
+  const rows = zones.flatMap(item => item.verbs.map(v => ({ verb: v, zone: item })));
+  return `<section class="everygroup"><h3>${label} · ${rows.length} verbs</h3>${rows.map(row =>
+    `<button class="verbrow" data-verb="${row.verb}" data-goto="${row.zone.id}">
+      <span class="vname">${row.verb}</span><span class="vzone">${row.zone.label} · ${row.zone.role}</span><span class="vgo">Go →</span>
+    </button>`).join("")}</section>`;
+}
+function everythingView() {
+  const groups = everGroup("Global", GLOBAL) + Object.values(SURFACES).map(s => everGroup(s.label, s.zones)).join("");
+  return `<div class="everything">
+    <div class="everyhead"><h1 class="everytitle">Everything</h1><span class="micro">every verb · jump to its zone</span>
+      <input class="input mono" id="every-search" placeholder="search verbs" aria-label="Search verbs" style="margin-left:auto;max-width:320px">
+    </div>
+    <div class="everybody" id="everybody">${groups}</div>
+  </div>`;
+}
+
+function render() {
+  document.querySelectorAll(".z.sel").forEach(el => el.classList.remove("sel"));
+  document.querySelector(".sections").innerHTML = nav();
+  document.querySelector('[data-z="g-theme"]').textContent = document.documentElement.dataset.theme === "dark" ? "Dark" : "Light";
+  document.querySelector('[data-z="g-every"]').classList.toggle("on", everything);
+  document.getElementById("route").textContent = everything ? "/everything" : SURFACES[current].route;
+  document.getElementById("counts").textContent =
+    `${Object.keys(SURFACES).length} surfaces · ${ALL.length} zones · ${ALL.reduce((n, item) => n + item.verbs.length, 0)} verbs`;
+  document.getElementById("stage").innerHTML = everything ? everythingView() : templates[current]();
+  document.querySelectorAll(`[data-z="${selected}"]`).forEach(el => el.classList.add("sel"));
+  if (everything) document.getElementById("every-search").focus();
+  inspect(selected ? BY_ID.get(selected) : null);
+}
+
+function inspect(item) {
+  const surfaceKey = item ? surfaceOf.get(item.id) : null;
+  const title = item
+    ? (surfaceKey ? `${SURFACES[surfaceKey].label} · ${item.label}` : `Global · ${item.label}`)
+    : (everything ? "Everything · index" : `${SURFACES[current].label} · surface`);
+  const data = item || (everything
+    ? z("everything", "Index", "Atlas", "Capability index", ["search", "verbs by surface", "jump to zone"], "Every verb reachable from here", [])
+    : z(current, SURFACES[current].label, "Atlas", "Surface", ["regions", "zones", "verbs"], SURFACES[current].summary, []));
+  document.getElementById("ro-title").textContent = title;
+  document.getElementById("ro-region").textContent = data.region;
+  document.getElementById("ro-role").textContent = data.role;
+  document.getElementById("ro-contents").innerHTML = data.contents.map(c => `<span>${c}</span>`).join("");
+  document.getElementById("ro-invariant").textContent = data.invariant;
+  document.getElementById("ro-verbs").innerHTML = data.verbs.length
+    ? data.verbs.map(v => `<button class="roverb" data-v="${v}">${v}</button>`).join("")
+    : `<span class="micro">none</span>`;
+}
+
+function trace(verb) {
+  document.getElementById("ro-trace").textContent = `mock trace · ${verb}`;
+}
+
+document.addEventListener("click", (event) => {
+  const surfaceBtn = event.target.closest("[data-surface]");
+  if (surfaceBtn) { current = surfaceBtn.dataset.surface; everything = false; selected = null; render(); return; }
+  if (event.target.closest('[data-z="g-every"]')) { everything = true; selected = null; render(); return; }
+  if (event.target.closest('[data-z="g-theme"]')) {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    trace(`Toggle theme → ${next}`);
+    render();
+    return;
+  }
+  if (event.target.closest('[data-z="g-session"]')) { trace("Reset session"); return; }
+  const verbEl = event.target.closest("[data-v]");
+  if (verbEl) { trace(verbEl.dataset.v); return; }
+  const goto = event.target.closest("[data-goto]");
+  if (goto) {
+    const id = goto.dataset.goto;
+    const surface = surfaceOf.get(id);
+    const named = Object.entries(SURFACES).find(([, s]) => s.label.toLowerCase() === (goto.dataset.verb || "").toLowerCase());
+    if (surface) current = surface;
+    else if (named) current = named[0];
+    everything = false; selected = id; render();
+    const el = document.querySelector(`[data-z="${id}"]`);
+    if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    return;
+  }
+  const zoneEl = event.target.closest("[data-z]");
+  if (zoneEl) {
+    selected = selected === zoneEl.dataset.z ? null : zoneEl.dataset.z;
+    document.querySelectorAll(".z.sel").forEach(el => el.classList.remove("sel"));
+    if (selected) zoneEl.classList.add("sel");
+    inspect(selected ? BY_ID.get(selected) : null);
+  }
+});
+
+document.addEventListener("input", (event) => {
+  if (event.target.id !== "every-search") return;
+  const q = event.target.value.trim().toLowerCase();
+  document.querySelectorAll(".everygroup").forEach(group => {
+    let shown = 0;
+    group.querySelectorAll(".verbrow").forEach(row => {
+      const hit = row.textContent.toLowerCase().includes(q);
+      row.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    group.style.display = shown ? "" : "none";
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.target.matches("input, textarea")) {
+    if (event.key === "Escape") { selected = null; render(); }
+    return;
+  }
+  const keys = ["solve", "reader", "library", "study"];
+  if (keys[Number(event.key) - 1]) { current = keys[Number(event.key) - 1]; everything = false; selected = null; render(); }
+  else if (event.key.toLowerCase() === "e") { everything = true; selected = null; render(); event.preventDefault(); }
+  else if (event.key === "/") { everything = true; selected = null; render(); event.preventDefault(); }
+  else if (event.key.toLowerCase() === "t") { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; render(); }
+  else if (event.key === "Escape") { selected = null; render(); }
+});
+
+render();
+</script>
+</body>
+</html>

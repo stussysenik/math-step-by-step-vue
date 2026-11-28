@@ -21,6 +21,11 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Ask, locate and steps live in the reader: point selection, locate hits with rings, step player, lazy decks, coverage meters
 - `pnpm verify` green after the final deep-link fix — 4 typechecks, web build, 69 engine tests, grid check
 - Seven 1440x900 screenshots from the live surface, light and dark, in `mss-reader-proof-final/`
+- Navigation atlas kept as before: `docs/mocks/2026-11-28-interface-navigation/`, 4 surfaces · 38 zones · 58 verbs, console clean
+- Calm atlas approved 2026-11-28: `docs/mocks/2026-11-28-navigation-atlas-calm/`, one action per surface, 4 shots, text keep/cut in `design.md`
+- Calm shell live in production: neutral hue 250, quiet tabs, one primary action per surface; the 58-verb `Everything` atlas stays mock-only
+- `pnpm verify` green after calm adoption — 4 typechecks, web build, 69 engine tests, grid check
+- Live proof: eight 1440x900 shots, four routes in light and dark, `docs/mocks/2026-11-28-calm-shell-production/`; console clean
 
 ### Approved reader build — owner yes 2026-11-28
 
@@ -68,3 +73,10 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Ask 2: locator + lazy step deck engine routes — `uv run pytest -q` 69 passed
 - 2026-11-28 — done — Ask 3: web reader point, locate, steps, decks — `pnpm verify` exit 0, Hono replay 200
 - 2026-11-28 — done — Ask 4: deep-link page fix + visual proof — `?page=41` opens p41, seven screenshots light and dark
+- 2026-11-28 — proposed — Interface navigation atlas: 4 surfaces · 38 zones · 58 verbs — DevTools 1440x900, console clean, owner review pending
+- 2026-11-28 — proposed — Calm atlas redesign: constrained todo, Scandinavian, HIG — 4 shots, console clean, text keep/cut in `design.md`, owner review pending (superseded below)
+- 2026-11-28 — done — Owner yes: calm direction adopted for production; 58-verb atlas stays mock-only — supersedes the two atlas "owner review pending" rows
+- 2026-11-28 — done — Calm tokens: neutral hue 250, `--ink-tertiary-*`, `DESIGN.md` reconciled — `check:grid` + web build exit 0
+- 2026-11-28 — done — Calm shell: quiet tabs, theme shows `Light`/`Dark`, fake session chip removed — grid + build exit 0
+- 2026-11-28 — done — Calm framing: solver, library, reader, study; one primary action per surface — `pnpm verify` exit 0, 69 tests
+- 2026-11-28 — done — Live proof: eight 1440x900 shots, 4 routes × light/dark, console clean — `docs/mocks/2026-11-28-calm-shell-production/`

@@ -79,7 +79,7 @@ onMounted(() => {
       <section class="block">
         <div class="micro">Session</div>
         <div class="mono value">{{ session }}</div>
-        <button type="button" class="action" @click="loadAll">Refresh</button>
+        <button type="button" class="action primary" @click="loadAll">Review</button>
         <button type="button" class="action" @click="onReset">Reset session</button>
       </section>
 
@@ -279,6 +279,17 @@ onMounted(() => {
 .action:hover,
 .retry:hover {
   border-color: var(--accent);
+}
+
+.action.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.action.primary:hover {
+  filter: brightness(1.08);
 }
 
 .action:disabled {

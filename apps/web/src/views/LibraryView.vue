@@ -118,7 +118,6 @@ onMounted(() => {
             <span v-for="concept in item.concepts" :key="concept" class="tag">{{ concept }}</span>
           </span>
           <span class="source micro">{{ item.source.kind }} · {{ item.source.license }}</span>
-          <span class="arrow micro">Open →</span>
         </button>
       </div>
     </section>
@@ -303,11 +302,6 @@ onMounted(() => {
 
 .source {
   color: var(--ink-secondary);
-}
-
-.arrow {
-  color: var(--accent);
-  text-align: right;
 }
 
 .state {

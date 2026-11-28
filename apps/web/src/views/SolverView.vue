@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { CheckResponse, Mode, Problem, SolveResponse } from "contracts";
 import { api } from "../api.ts";
-import { session, track } from "../session.ts";
+import { track } from "../session.ts";
 import AnswerPanel from "../components/AnswerPanel.vue";
 import ProblemLibrary, { type LibraryState } from "../components/ProblemLibrary.vue";
 import DependencyChain from "../components/DependencyChain.vue";
@@ -183,8 +183,6 @@ onMounted(() => {
       </div>
 
       <AnswerPanel :busy="busy" :error="error" :result="result" />
-
-      <footer class="footer micro">SymPy · local · free · {{ session.slice(0, 8) }}</footer>
     </section>
 
     <aside class="state">
@@ -337,10 +335,6 @@ onMounted(() => {
 .solve:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.footer {
-  text-align: right;
 }
 
 .state {

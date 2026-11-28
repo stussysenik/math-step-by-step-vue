@@ -23,7 +23,7 @@ import type {
   Step,
 } from "contracts";
 import { api } from "../api.ts";
-import { flushEvents, session, theme, track } from "../session.ts";
+import { flushEvents, session, track } from "../session.ts";
 
 type ShelfState = "loading" | "empty" | "content" | "error";
 type Tab = "study" | "steps" | "deck" | "tutor" | "progress";
@@ -798,9 +798,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="reader">
     <header class="topbar">
-      <div class="brand">math<span>·</span>step</div>
       <div class="book-title">{{ meta?.title ?? "Reader" }}</div>
-      <span class="badge">{{ meta ? "Demo" : "—" }}</span>
       <label class="locate" title="Locate anything">
         <span class="icon mono">⌘K</span>
         <input
@@ -844,15 +842,6 @@ onBeforeUnmount(() => {
         <span class="zoom-label mono">{{ Math.round(zoom * 100) }}%</span>
         <button type="button" class="iconbtn" aria-label="Zoom in" @click="setZoom(zoom + 0.25)">+</button>
       </div>
-      <button
-        type="button"
-        class="iconbtn"
-        aria-label="Toggle theme"
-        title="Toggle theme"
-        @click="theme = theme === 'dark' ? 'light' : 'dark'"
-      >
-        ◐
-      </button>
     </header>
 
     <div class="shell">
@@ -1401,10 +1390,7 @@ onBeforeUnmount(() => {
   top: 0;
   z-index: var(--z-sticky);
 }
-.brand { font: 600 var(--text-chrome)/var(--leading-chrome) var(--serif); letter-spacing: 0.02em; white-space: nowrap; }
-.brand span { color: var(--accent); }
 .book-title { font-size: var(--text-chrome); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-.badge { font-size: var(--text-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: var(--line) solid var(--accent); border-radius: var(--radius-sm); padding: 0 var(--space-1); height: var(--space-3); display: inline-flex; align-items: center; }
 .locate { flex: 1; max-width: 330px; height: var(--row); display: flex; align-items: center; gap: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); padding: 0 var(--gutter); }
 .locate .icon { font-size: var(--text-micro); color: var(--ink-secondary); }
 .locate input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--text-chrome); }

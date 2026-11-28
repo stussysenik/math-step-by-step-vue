@@ -4,9 +4,10 @@ Role: this file is the design authority for the repo. It outranks any local
 theme file. Tokens have one home in `packages/design-system/src/tokens.css`;
 this document records the decisions behind them.
 
-Approved 2026-11-27 from the throwaway mock at `docs/mocks`-style location
-(proof kept outside the repo). Light is the base; dark is a variant proved
-against it.
+Approved 2026-11-27 from the throwaway design-system mock (proof kept outside
+the repo); calm palette approved 2026-11-28 from
+`docs/mocks/2026-11-28-navigation-atlas-calm/`. Light is the base; dark is a
+variant proved against it.
 
 ## Grid and spacing
 
@@ -28,8 +29,19 @@ against it.
 
 - Sizes `11 / 12 / 14 / 20 / 28` (`micro / chrome / body / lead / display`).
 - Leading `16 / 16 / 20 / 28 / 36` lands on the 4px baseline.
-- Monochrome carries the surface; one accent marks interaction; colour marks
-  state only (`verified`, `refused`).
+- Monochrome carries the surface; one muted cool accent marks interaction;
+  colour marks state only (`verified`, `refused`).
+
+## Calm direction
+
+- Paper and ink are neutral OKLCH at hue `250`; one accent at the same hue
+  carries action and focus. Hairlines and whitespace replace cards and borders.
+- One primary action per surface — `Solve`, `Read`, `Find`, `Review`. Every
+  other verb sits behind progressive disclosure.
+- Chrome copy is a noun, a value or a ≤2-word command. No helper prose, no fake
+  identity, no decorative micro-labels. A control shows the value it holds.
+- The `Everything` verb atlas stays in the mock: its 58 verbs are a map, not
+  real app actions, and shipping them would fake capability.
 
 ## Theme
 

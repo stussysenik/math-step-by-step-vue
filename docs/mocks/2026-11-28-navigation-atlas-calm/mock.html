@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — navigation mock</title>
+<style>
+  :root {
+    --paper: oklch(0.985 0.004 250);
+    --surface: oklch(0.995 0.002 250);
+    --ink: oklch(0.24 0.012 250);
+    --ink-2: oklch(0.48 0.012 250);
+    --ink-3: oklch(0.62 0.010 250);
+    --line: oklch(0.905 0.006 250);
+    --accent: oklch(0.46 0.080 250);
+    --wash: oklch(0.965 0.012 250);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --space-20: 80px;
+  }
+
+  [data-theme="dark"] {
+    --paper: oklch(0.20 0.012 250);
+    --surface: oklch(0.25 0.012 250);
+    --ink: oklch(0.94 0.008 250);
+    --ink-2: oklch(0.74 0.010 250);
+    --ink-3: oklch(0.60 0.010 250);
+    --line: oklch(0.33 0.010 250);
+    --accent: oklch(0.72 0.075 250);
+    --wash: oklch(0.27 0.015 250);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--paper); }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button, input { font: inherit; color: inherit; }
+
+  button { cursor: pointer; }
+
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 var(--space-8) var(--space-20);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-8) 0 var(--space-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand { font-weight: 600; letter-spacing: -0.01em; }
+
+  .tools { display: flex; align-items: center; gap: var(--space-2); }
+
+  .tool {
+    background: none;
+    border: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .tool:hover { background: var(--wash); color: var(--ink); }
+  .tool.primary { color: var(--accent); font-weight: 500; }
+  .tool.on { background: var(--wash); color: var(--accent); }
+
+  .surfaces {
+    display: flex;
+    gap: var(--space-8);
+    margin-top: var(--space-8);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tab {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0 0 var(--space-4);
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .tab:hover { color: var(--ink); }
+  .tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+
+  main { margin-top: var(--space-12); }
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .lede {
+    margin-top: var(--space-3);
+    max-width: 64ch;
+    color: var(--ink-2);
+  }
+
+  .act {
+    margin-top: var(--space-8);
+    background: var(--accent);
+    color: var(--paper);
+    border: 0;
+    border-radius: 6px;
+    padding: var(--space-3) var(--space-6);
+    font-weight: 500;
+  }
+
+  .act:hover { filter: brightness(1.08); }
+
+  .section-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-top: var(--space-16);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .region {
+    margin-top: var(--space-8);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-6);
+    width: 100%;
+    padding: var(--space-4) 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .row:hover .rname { color: var(--accent); }
+  .rname { font-weight: 500; }
+  .rrole { color: var(--ink-2); font-size: 12px; text-align: right; }
+
+  .detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+    padding: var(--space-3) 0 var(--space-6);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .k {
+    margin-bottom: var(--space-2);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .verbs {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .verb {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    padding: 0;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .verb:hover { border-bottom-color: var(--accent); }
+
+  .search {
+    width: 100%;
+    max-width: 320px;
+    margin-top: var(--space-8);
+    padding: var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .count { margin-top: var(--space-6); font-size: 12px; color: var(--ink-2); }
+
+  .group { margin-top: var(--space-12); }
+
+  .group h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .empty { padding: var(--space-12) 0; color: var(--ink-2); }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-top: var(--space-20);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .foot b { color: var(--ink-2); font-weight: 500; }
+
+  @media (max-width: 720px) {
+    .surfaces { gap: var(--space-6); }
+    .detail { grid-template-columns: 1fr; }
+    .foot { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">math-step-by-step</div>
+    <div class="tools">
+      <button class="tool" id="theme" data-act="theme">Light</button>
+      <button class="tool primary" id="everything" data-act="everything">Everything</button>
+    </div>
+  </header>
+
+  <nav class="surfaces" id="surfaces" aria-label="Surfaces"></nav>
+  <main id="view"></main>
+
+  <footer class="foot">
+    <span>Trace <b id="trace">—</b></span>
+    <span>1–4 surfaces · E everything · T theme · Esc back</span>
+  </footer>
+</div>
+
+<script>
+const z = (id, label, region, role, contents, invariant, verbs = []) =>
+  ({ id, label, region, role, contents, invariant, verbs });
+
+const GLOBAL = [
+  z("g-brand", "Brand", "Global", "Product identity", ["∫ mark", "math-step-by-step"], "Present on every surface", []),
+  z("g-nav", "Surfaces", "Global", "Surface switch", ["Solver /solve", "Reader /reader", "Library /library", "Study /study"], "One surface active; route matches tab", ["Solver", "Reader", "Library", "Study"]),
+  z("g-every", "Everything", "Global", "Capability index", ["search", "verbs by surface", "jump to zone"], "Every verb reachable from here", ["Open index"]),
+  z("g-session", "Session", "Global", "Session identity", ["8-character id", "reset control"], "Same id across surfaces until reset", ["Reset session"]),
+  z("g-theme", "Theme", "Global", "Theme", ["Light / Dark"], "Light is base; dark proved against it", ["Toggle theme"]),
+];
+
+const SURFACES = {
+  solve: {
+    label: "Solver", route: "/solve",
+    summary: "One verified answer per claim, with steps and a self-check",
+    act: "Solve",
+    zones: [
+      z("s-chain", "Path", "Controls", "Problem lineage", ["prerequisite chip", "current topic", "successor chip"], "Selecting a chip loads that problem", ["Select problem"]),
+      z("s-editor", "Problem", "Work", "Claim input", ["textarea", "Ctrl+Enter hint", "mode group", "Solve"], "Empty input disables Solve", ["clearest", "fastest", "Solve"]),
+      z("s-answer", "Answer", "Work", "Verified answer", ["badge", "step_count", "answer", "step timeline", "refusal reason"], "Only engine-checked steps appear; refusal carries a reason", ["Show all steps"]),
+      z("s-state", "State", "State", "Answer state", ["Mode", "Steps", "Badge", "Source · license", "concept tags"], "Values mirror the active answer", []),
+      z("s-check", "Check", "State", "Self-check", ["Your answer", "Check", "correct / incorrect", "expected", "reason"], "Check needs an answer and an active result", ["Check"]),
+      z("s-footer", "Provenance", "Work", "Verification source", ["SymPy", "local", "free", "session id"], "Verification stays local and free", []),
+    ],
+  },
+  reader: {
+    label: "Reader", route: "/reader",
+    summary: "A book page as the input: point, locate, walk steps, build decks",
+    act: "Read",
+    zones: [
+      z("r-ident", "Book", "Reader bar", "Book identity", ["math·step", "title", "Demo badge"], "Badge reports book load state", []),
+      z("r-locate", "Locate", "Reader bar", "Reference resolver", ["⌘K", "reference input", "resolved page"], "p 41 / §1.3 / eq (7) resolve locally", ["Locate"]),
+      z("r-mode", "Mode", "Reader bar", "Page interaction", ["Point", "Read", "Study", "Drill"], "One mode; Point arms line drag, Study arms pins", ["Point", "Read", "Study", "Drill"]),
+      z("r-pager", "Pager", "Reader bar", "Page navigation", ["←", "page input", "page count", "→"], "Page stays within 1…page_count", ["Previous page", "Set page", "Next page"]),
+      z("r-zoom", "Zoom", "Reader bar", "Page scale", ["−", "percent", "+"], "Zoom is shown as a value", ["Zoom out", "Zoom in"]),
+      z("r-theme", "Theme", "Reader bar", "Theme", ["◐"], "Same token set as global theme", ["Toggle theme"]),
+      z("r-shelf", "Shelf", "Rail", "Book source", ["book cards", "page / section counts", "Open", "Import PDF"], "Import is local; no remote corpus", ["Open book", "Import PDF"]),
+      z("r-toc", "Contents", "Rail", "Section map", ["TOC entries", "coverage meters"], "Coverage counts verified and refused; no silent gaps", ["Jump to section"]),
+      z("r-find", "Find", "Rail", "Reference results", ["p · section · snippet", "hit count"], "No matches is an honest empty state", ["Jump to hit"]),
+      z("r-stage", "Page", "Work", "Source page", ["section title", "folio", "page image", "pin layer", "line layer"], "Missing line map offers re-import, never a misaligned overlay", ["Pin spot", "Drag select"]),
+      z("r-tabs", "Panels", "State", "Study panels", ["Study", "Steps", "Deck", "Tutor", "Progress"], "One panel visible", ["Study", "Steps", "Deck", "Tutor", "Progress"]),
+      z("r-study", "Study", "State", "Located answer", ["located lines", "refusal", "ask composer"], "Explain quotes lines; never fabricates", ["Solve", "Explain", "Note"]),
+      z("r-steps", "Steps", "State", "Step player", ["n / total", "claim", "check", "tool", "Prev / Next", "Show all"], "Steps are engine-verified; refusal shows why", ["Prev", "Next", "Show all", "Pin step"]),
+      z("r-deck", "Deck", "State", "Book step deck", ["coverage", "Build book", "section cards"], "verified + refused + pending = examples", ["Build book", "Open card"]),
+      z("r-tutor", "Tutor", "State", "Prompt export", ["prompt chips", "prompt text", "copy"], "The answer stays engine-verified", ["Select prompt", "Copy prompt + answer"]),
+      z("r-progress", "Progress", "State", "Session packet", ["stats", "weak pages", "packet", "copy"], "An empty packet says so", ["Copy packet", "Jump to weak page"]),
+    ],
+  },
+  library: {
+    label: "Library", route: "/library",
+    summary: "Browse the local problem corpus and open a problem to solve",
+    act: "Find",
+    zones: [
+      z("l-filter", "Filter", "Controls", "Corpus filter", ["search input"], "Empty query shows the full corpus", ["Filter"]),
+      z("l-topics", "Topics", "Controls", "Topic facet", ["All", "topic names", "counts"], "One topic active", ["Select topic"]),
+      z("l-table", "Problems", "Work", "Corpus", ["topic", "statement", "concepts", "source · license", "Open"], "Rows are solve inputs; textbook pages are never corpus", ["Open problem"]),
+      z("l-state", "State", "State", "Filter state", ["Shown", "Corpus", "Topic"], "Shown ≤ Corpus", []),
+    ],
+  },
+  study: {
+    label: "Study", route: "/study",
+    summary: "Folded learner state, weak pages and exportable notes",
+    act: "Review",
+    zones: [
+      z("t-session", "Session", "Controls", "Session control", ["id", "Refresh", "Reset session"], "Reset returns to factory state", ["Refresh", "Reset session"]),
+      z("t-export", "Export", "Controls", "Export", ["Copy context", "Copy notes"], "Disabled when nothing to copy", ["Copy context", "Copy notes"]),
+      z("t-context", "Context", "Work", "Folded state", ["context text"], "Derived from the append-only events table", []),
+      z("t-metrics", "Metrics", "Work", "Progress", ["Pages", "Time", "Solves", "Own answers", "Reveals", "Spots"], "Counts derive from events", []),
+      z("t-weak", "Weak pages", "Work", "Review queue", ["page", "section", "reason", "Open"], "Empty state says None recorded", ["Open page"]),
+      z("t-notes", "Annotations", "Work", "Spot notes", ["page", "section", "badge", "note", "problem"], "Empty state says No annotations", ["Open page"]),
+      z("t-state", "State", "State", "Learner state", ["Subject", "Last page", "Next page", "Checks", "Notes"], "Next page follows last page", ["Open next page"]),
+    ],
+  },
+};
+
+const ALL = [...GLOBAL, ...Object.values(SURFACES).flatMap(s => s.zones)];
+const BY_ID = new Map(ALL.map(item => [item.id, item]));
+const surfaceOf = new Map(Object.entries(SURFACES).flatMap(([key, s]) => s.zones.map(zone => [zone.id, key])));
+
+let current = "solve";
+let everything = false;
+let opened = null;
+let query = "";
+let trace = "—";
+
+const esc = value => String(value).replace(/[&<>"]/g, ch =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+
+function detail(item) {
+  const verbs = item.verbs.length
+    ? `<div class="verbs">${item.verbs.map(v =>
+        `<button class="verb" data-verb="${esc(v)}">${esc(v)}</button>`).join("")}</div>`
+    : "";
+  return `<div class="detail">
+    <div><div class="k">Contains</div>${esc(item.contents.join(" · "))}</div>
+    <div><div class="k">Invariant</div>${esc(item.invariant)}</div>
+    ${verbs}
+  </div>`;
+}
+
+function row(item, left, right) {
+  const isOpen = opened === item.id;
+  return `<button class="row" data-zone="${item.id}" aria-expanded="${isOpen}">
+      <span class="rname">${esc(left)}</span><span class="rrole">${esc(right)}</span>
+    </button>${isOpen ? detail(item) : ""}`;
+}
+
+function surfaceView() {
+  const s = SURFACES[current];
+  const regions = new Map();
+  s.zones.forEach(zone => {
+    if (!regions.has(zone.region)) regions.set(zone.region, []);
+    regions.get(zone.region).push(zone);
+  });
+  const groups = [...regions].map(([region, zones]) =>
+    `<div class="region">${esc(region)}</div>` +
+    zones.map(zone => row(zone, zone.label, zone.role)).join("")
+  ).join("");
+  return `<h1>${esc(s.label)}</h1>
+    <p class="lede">${esc(s.summary)}</p>
+    <button class="act" data-verb="${esc(s.act)}">${esc(s.act)}</button>
+    <div class="section-label">Zones <span>${s.zones.length}</span></div>
+    ${groups}`;
+}
+
+function everythingList() {
+  const q = query.trim().toLowerCase();
+  const groups = [["Global", GLOBAL], ...Object.entries(SURFACES).map(([key, s]) => [s.label, s.zones])];
+  const html = groups.map(([label, zones]) => {
+    const rows = zones.flatMap(item => item.verbs.map(verb => ({ verb, item })))
+      .filter(r => !q || r.verb.toLowerCase().includes(q) || r.item.label.toLowerCase().includes(q));
+    if (!rows.length) return "";
+    return `<section class="group"><h2>${esc(label)} · ${rows.length} ${rows.length === 1 ? "verb" : "verbs"}</h2>${
+      rows.map(r => `<button class="row" data-goto="${r.item.id}">
+        <span class="rname">${esc(r.verb)}</span><span class="rrole">${esc(r.item.label)}</span>
+      </button>`).join("")}</section>`;
+  }).join("");
+  document.getElementById("ever-list").innerHTML = html || `<div class="empty">No verbs match</div>`;
+}
+
+function everythingView() {
+  return `<h1>Everything</h1>
+    <input class="search" id="search" type="search" placeholder="Search" aria-label="Search verbs"
+      value="${esc(query)}" autocomplete="off">
+    <div class="count">${Object.keys(SURFACES).length} surfaces · ${ALL.length} zones · ${ALL.reduce((n, i) => n + i.verbs.length, 0)} verbs</div>
+    <div id="ever-list"></div>`;
+}
+
+function render() {
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  document.getElementById("theme").textContent =
+    document.documentElement.dataset.theme === "dark" ? "Dark" : "Light";
+  document.getElementById("everything").classList.toggle("on", everything);
+
+  document.getElementById("surfaces").innerHTML = Object.entries(SURFACES).map(([key, s]) =>
+    `<button class="tab" data-surface="${key}" aria-current="${!everything && current === key ? "page" : "false"}">${esc(s.label)}</button>`
+  ).join("");
+
+  const view = document.getElementById("view");
+  view.innerHTML = everything ? everythingView() : surfaceView();
+  if (everything) {
+    everythingList();
+    document.getElementById("search").addEventListener("input", event => {
+      query = event.target.value;
+      everythingList();
+    });
+  }
+  document.getElementById("trace").textContent = trace;
+}
+
+document.addEventListener("click", event => {
+  const target = event.target.closest("[data-act], [data-surface], [data-zone], [data-goto], [data-verb]");
+  if (!target) return;
+
+  if (target.dataset.act === "theme") {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    render();
+    return;
+  }
+  if (target.dataset.act === "everything") {
+    everything = true;
+    opened = null;
+    query = "";
+    render();
+    return;
+  }
+  if (target.dataset.surface) {
+    current = target.dataset.surface;
+    everything = false;
+    opened = null;
+    render();
+    return;
+  }
+  if (target.dataset.verb) {
+    trace = target.dataset.verb;
+    render();
+    return;
+  }
+  if (target.dataset.zone) {
+    opened = opened === target.dataset.zone ? null : target.dataset.zone;
+    render();
+    return;
+  }
+  if (target.dataset.goto) {
+    const id = target.dataset.goto;
+    if (surfaceOf.has(id)) current = surfaceOf.get(id);
+    everything = false;
+    opened = id;
+    render();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.tagName === "INPUT") {
+    if (event.key === "Escape") event.target.blur();
+    return;
+  }
+  const key = event.key.toLowerCase();
+  const order = Object.keys(SURFACES);
+  if (order[Number(key) - 1]) {
+    current = order[Number(key) - 1];
+    everything = false;
+    opened = null;
+  } else if (key === "e" || key === "/") {
+    event.preventDefault();
+    everything = true;
+    opened = null;
+    query = "";
+  } else if (key === "t") {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  } else if (event.key === "Escape") {
+    everything = false;
+    opened = null;
+  } else {
+    return;
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

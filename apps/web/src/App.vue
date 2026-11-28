@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from "vue-router";
-import { resetSession, session, theme } from "./session.ts";
-import { track } from "./session.ts";
+import { theme } from "./session.ts";
 
 const tabs = [
   { to: "/solve", label: "Solver" },
@@ -9,50 +8,32 @@ const tabs = [
   { to: "/library", label: "Library" },
   { to: "/study", label: "Study" },
 ];
-
-function onReset(): void {
-  resetSession();
-  track({ verb: "mode", payload: { action: "session reset" } });
-}
 </script>
 
 <template>
   <div class="shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="mark">∫</span>
-        <span>math-step-by-step</span>
-      </div>
-      <nav class="tabs" aria-label="Sections">
-        <RouterLink
-          v-for="tab in tabs"
-          :key="tab.to"
-          :to="tab.to"
-          class="tab"
-          active-class="tab-active"
-        >
-          {{ tab.label }}
-        </RouterLink>
-      </nav>
-      <div class="tools">
-        <button
-          class="chip"
-          type="button"
-          :title="`Session ${session}`"
-          @click="onReset"
-        >
-          Session {{ session.slice(0, 8) }}
-        </button>
-        <button
-          class="chip"
-          type="button"
-          :aria-label="`Theme ${theme}`"
-          @click="theme = theme === 'light' ? 'dark' : 'light'"
-        >
-          {{ theme === 'light' ? 'Light' : 'Dark' }}
-        </button>
-      </div>
+    <header class="top">
+      <span class="brand">math-step-by-step</span>
+      <button
+        class="tool"
+        type="button"
+        :aria-label="`Theme ${theme}`"
+        @click="theme = theme === 'light' ? 'dark' : 'light'"
+      >
+        {{ theme === 'light' ? 'Light' : 'Dark' }}
+      </button>
     </header>
+    <nav class="surfaces" aria-label="Surfaces">
+      <RouterLink
+        v-for="tab in tabs"
+        :key="tab.to"
+        :to="tab.to"
+        class="surface"
+        active-class="surface-active"
+      >
+        {{ tab.label }}
+      </RouterLink>
+    </nav>
     <main class="view">
       <RouterView />
     </main>
@@ -66,83 +47,63 @@ function onReset(): void {
   height: 100%;
 }
 
-.topbar {
+.top {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
-  height: 40px;
-  padding: 0 var(--space-3);
+  justify-content: space-between;
+  flex: none;
+  padding: var(--space-4) var(--space-6);
   border-bottom: 1px solid var(--hairline);
   background: var(--paper);
-  flex: none;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: var(--gutter);
-  font-size: var(--text-chrome);
+  font-size: var(--text-body);
   font-weight: 600;
-  white-space: nowrap;
+  letter-spacing: -0.01em;
 }
 
-.mark {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
+.tool {
+  background: none;
+  border: 0;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
+  color: var(--ink-secondary);
+  font-size: var(--text-chrome);
+}
+
+.tool:hover {
   background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 14px;
+  color: var(--ink);
 }
 
-.tabs {
+.surfaces {
   display: flex;
-  gap: var(--space-1);
-  flex: 1;
+  gap: var(--space-8);
+  flex: none;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
 }
 
-.tab {
+.surface {
   display: inline-flex;
   align-items: center;
   height: var(--row);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--ink-secondary);
+  border-bottom: 2px solid transparent;
+  color: var(--ink-tertiary);
   font-size: var(--text-chrome);
   text-decoration: none;
 }
 
-.tab:hover {
-  background: var(--surface);
+.surface:hover {
   color: var(--ink);
 }
 
-.tab-active {
-  background: var(--surface);
+.surface-active {
+  border-bottom-color: var(--accent);
   color: var(--ink);
-  font-weight: 600;
-}
-
-.tools {
-  display: flex;
-  gap: var(--gutter);
-}
-
-.chip {
-  height: var(--row);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  background: var(--paper);
-  color: var(--ink-secondary);
-  font-size: var(--text-micro);
-}
-
-.chip:hover {
-  border-color: var(--accent);
-  color: var(--ink);
+  font-weight: 500;
 }
 
 .view {
