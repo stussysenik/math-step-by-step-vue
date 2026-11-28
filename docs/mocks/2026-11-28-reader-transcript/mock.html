@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader transcript — mock</title>
+<style>
+  :root {
+    --paper: oklch(0.985 0.004 250);
+    --surface: oklch(0.995 0.002 250);
+    --ink: oklch(0.24 0.012 250);
+    --ink-2: oklch(0.48 0.012 250);
+    --ink-3: oklch(0.62 0.010 250);
+    --line: oklch(0.905 0.006 250);
+    --accent: oklch(0.46 0.080 250);
+    --wash: oklch(0.965 0.012 250);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+  }
+
+  [data-theme="dark"] {
+    --paper: oklch(0.20 0.012 250);
+    --surface: oklch(0.25 0.012 250);
+    --ink: oklch(0.94 0.008 250);
+    --ink-2: oklch(0.74 0.010 250);
+    --ink-3: oklch(0.60 0.010 250);
+    --line: oklch(0.33 0.010 250);
+    --accent: oklch(0.72 0.075 250);
+    --wash: oklch(0.27 0.015 250);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { background: var(--paper); }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    height: var(--space-16);
+    padding: 0 var(--space-8);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand { font-weight: 600; letter-spacing: -0.01em; }
+
+  .nav { display: flex; gap: var(--space-6); font-size: 12px; color: var(--ink-3); }
+  .nav .on { color: var(--ink); font-weight: 600; }
+
+  .theme {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--ink-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    min-height: calc(100vh - var(--space-16));
+  }
+
+  .work { padding: var(--space-6) var(--space-8) var(--space-12); min-width: 0; }
+
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .title { font-size: 14px; font-weight: 600; }
+
+  .segment {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+
+  .segment button {
+    font-size: 12px;
+    color: var(--ink-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 4px;
+  }
+
+  .segment button[aria-pressed="true"] {
+    color: var(--paper);
+    background: var(--accent);
+  }
+
+  .folio { font-size: 11px; color: var(--ink-3); }
+
+  .section-mark {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-6) 0 var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-num { font-size: 11px; color: var(--accent); }
+  .section-name { font-size: 12px; color: var(--ink-2); }
+
+  .stream { display: block; }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ref {
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 16px;
+    text-align: right;
+    padding-top: 1px;
+  }
+
+  .role {
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    margin-bottom: var(--space-1);
+  }
+
+  .body { font-size: 14px; line-height: 20px; color: var(--ink); }
+
+  .heading { font-weight: 600; letter-spacing: 0.01em; }
+
+  .equation {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink-2);
+    background: var(--wash);
+    padding: var(--space-1) var(--space-2);
+    border-radius: 4px;
+    display: inline-block;
+    margin: var(--space-1) 0;
+  }
+
+  .entry.note .body { border-left: 2px solid var(--accent); padding-left: var(--space-3); }
+  .entry.note .role { color: var(--accent); }
+  .entry.note .quote { font-size: 12px; color: var(--ink-3); margin-top: var(--space-1); }
+
+  .stage-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .state {
+    border-left: 1px solid var(--line);
+    padding: var(--space-6);
+  }
+
+  .state h2 {
+    margin: 0 0 var(--space-4);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .fact {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+
+  .fact .k { color: var(--ink-3); }
+  .fact .v { color: var(--ink); }
+
+  .primary {
+    margin-top: var(--space-6);
+    width: 100%;
+    background: var(--accent);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 600;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 6px;
+  }
+
+  .trace { margin-top: var(--space-3); font-size: 11px; color: var(--ink-3); min-height: 16px; }
+
+  .page-stand-in {
+    display: grid;
+    place-items: center;
+    min-height: 420px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--ink-3);
+    font-size: 11px;
+  }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">math-step-by-step</div>
+  <nav class="nav"><span>Solver</span><span class="on">Reader</span><span>Library</span><span>Study</span></nav>
+  <button id="theme" class="theme" type="button">Light</button>
+</header>
+
+<main class="shell">
+  <section class="work">
+    <div class="stage-head">
+      <div class="title">Reader</div>
+      <div style="display:flex;align-items:center;gap:var(--space-4)">
+        <div class="segment" role="group" aria-label="Reader view">
+          <button id="tabPage" type="button" aria-pressed="false">Page</button>
+          <button id="tabTranscript" type="button" aria-pressed="true">Transcript</button>
+        </div>
+        <span class="folio">p 42 / 1283</span>
+      </div>
+    </div>
+
+    <div id="transcript">
+      <div class="section-mark">
+        <span class="section-num mono">§1.3</span>
+        <span class="section-name">Separable ODEs. Modeling</span>
+      </div>
+
+      <div class="stream">
+        <article class="entry">
+          <div class="ref mono">p 42</div>
+          <div>
+            <div class="role">SOURCE</div>
+            <div class="body">Step 5. Answer and interpretation. 6 A.M. is (namely, 8 hours after 10 P.M.), and</div>
+            <span class="equation">Tp(8)   45 − 25e 0.056 · 8   613°F</span>
+            <div class="body">Hence the temperature in the building dropped 9°F, a result that looks reasonable.</div>
+          </div>
+        </article>
+
+        <article class="entry">
+          <div class="ref mono">p 42</div>
+          <div>
+            <div class="role">SOURCE</div>
+            <div class="body heading">E X A M P L E 7</div>
+            <div class="body">Leaking Tank. Outflow of Water Through a Hole (Torricelli's Law)</div>
+          </div>
+        </article>
+
+        <article class="entry note">
+          <div class="ref mono">p 42</div>
+          <div>
+            <div class="role">NOTE</div>
+            <div class="body">Check the minus sign — the tank volume decreases</div>
+            <div class="quote mono">§1.3 · y 0.35</div>
+          </div>
+        </article>
+
+        <article class="entry">
+          <div class="ref mono">p 42</div>
+          <div>
+            <div class="role">SOURCE</div>
+            <div class="body">This is another prototype engineering problem that leads to an ODE. It concerns the outflow of water from a cylindrical tank with a hole at the bottom (Fig. 13). You are asked to find the height of the water in the tank at any time if the tank has diameter 2 m, the hole has diameter 1 cm, and the initial height of the water when the hole is opened is 2.25 m. When will the tank be empty?</div>
+            <span class="equation">v(t)   0.6002 2gh(t)</span>
+          </div>
+        </article>
+
+        <article class="entry">
+          <div class="ref mono">p 42</div>
+          <div>
+            <div class="role">SOURCE</div>
+            <div class="body">Physical information. Under the influence of gravity the outflowing water has velocity (Torricelli's law), where</div>
+            <span class="equation">g   980 cm/sec²   32.17 ft/sec²</span>
+            <div class="body">is the acceleration of gravity at the surface of the earth.</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="stage-foot">
+        <span>Local parse · no model call</span>
+        <span class="mono">SOURCE 4 · NOTE 1</span>
+      </div>
+    </div>
+
+    <div id="pageView" hidden>
+      <div class="page-stand-in mono">p 42 · page image</div>
+    </div>
+  </section>
+
+  <aside class="state">
+    <h2>IN THIS PAGE</h2>
+    <div class="fact"><span class="k">Section</span><span class="v mono">1.3</span></div>
+    <div class="fact"><span class="k">Page</span><span class="v mono">42</span></div>
+    <div class="fact"><span class="k">Source blocks</span><span class="v mono">4</span></div>
+    <div class="fact"><span class="k">Notes</span><span class="v mono">1</span></div>
+    <button id="copy" class="primary" type="button">Copy transcript</button>
+    <div id="trace" class="trace mono" aria-live="polite"></div>
+  </aside>
+</main>
+
+<script>
+  const theme = document.getElementById("theme");
+  theme.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    theme.textContent = dark ? "Light" : "Dark";
+  });
+
+  const page = document.getElementById("tabPage");
+  const transcript = document.getElementById("tabTranscript");
+  const transcriptView = document.getElementById("transcript");
+  const pageView = document.getElementById("pageView");
+
+  function show(which) {
+    const isPage = which === "page";
+    page.setAttribute("aria-pressed", String(isPage));
+    transcript.setAttribute("aria-pressed", String(!isPage));
+    pageView.hidden = !isPage;
+    transcriptView.hidden = isPage;
+  }
+  page.addEventListener("click", () => show("page"));
+  transcript.addEventListener("click", () => show("transcript"));
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    const text = Array.from(document.querySelectorAll(".entry"))
+      .map((entry) => {
+        const ref = entry.querySelector(".ref").textContent.trim();
+        const role = entry.querySelector(".role").textContent.trim();
+        const lines = Array.from(entry.querySelectorAll(".body, .equation")).map((n) => n.textContent.trim());
+        return `[${ref} ${role}] ${lines.join(" ")}`;
+      })
+      .join("\n");
+    const trace = document.getElementById("trace");
+    try {
+      await navigator.clipboard.writeText(text);
+      trace.textContent = "Copied";
+    } catch {
+      trace.textContent = "Copy unavailable";
+    }
+  });
+</script>
+</body>
+</html>

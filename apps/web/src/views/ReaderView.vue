@@ -23,10 +23,12 @@ import type {
   Step,
 } from "contracts";
 import { api } from "../api.ts";
+import { buildTranscript, transcriptToText } from "../lib/transcript.ts";
 import { flushEvents, session, track } from "../session.ts";
 
 type ShelfState = "loading" | "empty" | "content" | "error";
 type Tab = "study" | "steps" | "deck" | "tutor" | "progress";
+type ReaderView = "page" | "transcript";
 type StudyMode = "point" | "read" | "study" | "drill";
 type AskIntent = "solve" | "explain" | "note";
 type Kind = "equation" | "diff" | "integrate" | "ode";
@@ -86,6 +88,7 @@ const didSearch = ref(false);
 
 const study = ref<StudyMode>("point");
 const tab = ref<Tab>("study");
+const readerView = ref<ReaderView>("page");
 const zoom = ref(1);
 
 const lineMap = ref<BookLines | null>(null);
@@ -132,6 +135,7 @@ const learnerContext = ref<LearnerContext | null>(null);
 
 const toastText = ref("");
 let toastTimer: number | undefined;
+const copyTrace = ref("");
 
 const pageSpots = computed(() =>
   annotations.value.filter((spot) => spot.page === page.value),
@@ -141,6 +145,17 @@ const activeSpot = computed(
 );
 const sectionNumber = computed(() => pageData.value?.section_number ?? null);
 const sectionId = computed(() => pageData.value?.section_id ?? null);
+const transcript = computed(() =>
+  lineMap.value?.available
+    ? buildTranscript(
+        lineMap.value.lines,
+        annotations.value,
+        page.value,
+        sectionNumber.value,
+      )
+    : null,
+);
+const transcriptEntries = computed(() => transcript.value?.entries ?? []);
 const activePrompt = computed(
   () => prompts.value.find((item) => item.id === promptId.value) ?? prompts.value[0] ?? null,
 );
@@ -201,6 +216,16 @@ function toast(message: string): void {
   toastText.value = message;
   if (toastTimer !== undefined) clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => (toastText.value = ""), 1400);
+}
+
+async function copyTranscript(): Promise<void> {
+  if (!transcript.value) return;
+  try {
+    await navigator.clipboard.writeText(transcriptToText(transcript.value));
+    copyTrace.value = "Copied";
+  } catch {
+    copyTrace.value = "Copy unavailable";
+  }
 }
 
 function snippetParts(snippet: string): { text: string; hit: boolean }[] {
@@ -944,12 +969,83 @@ onBeforeUnmount(() => {
       <main class="work">
         <div class="stage-head">
           <span class="section-title">{{ pageData?.section ?? "Reader" }}</span>
-          <span class="folio mono">p {{ page }} / {{ meta?.page_count ?? 0 }}</span>
+          <div class="head-right">
+            <div class="segment" role="group" aria-label="Reader view">
+              <button
+                type="button"
+                :class="{ active: readerView === 'page' }"
+                :aria-pressed="readerView === 'page'"
+                @click="readerView = 'page'"
+              >
+                Page
+              </button>
+              <button
+                type="button"
+                :class="{ active: readerView === 'transcript' }"
+                :aria-pressed="readerView === 'transcript'"
+                @click="readerView = 'transcript'"
+              >
+                Transcript
+              </button>
+            </div>
+            <span class="folio mono">p {{ page }} / {{ meta?.page_count ?? 0 }}</span>
+          </div>
         </div>
 
         <div v-if="error" class="message error">{{ error }}</div>
         <div v-else-if="pageLoading" class="message">Loading page</div>
         <div v-else-if="!pageData" class="message">Page unavailable</div>
+        <div
+          v-else-if="readerView === 'transcript' && !transcript"
+          class="message"
+        >
+          Transcript unavailable — import the PDF again to enable line parsing
+        </div>
+        <div v-else-if="readerView === 'transcript'" class="transcript">
+          <div class="section-mark">
+            <span class="section-num mono">
+              {{ sectionNumber ? `§${sectionNumber}` : "§—" }}
+            </span>
+            <span class="section-name">{{ pageData.section ?? "" }}</span>
+          </div>
+          <div class="stream">
+            <article
+              v-for="entry in transcriptEntries"
+              :key="entry.id"
+              class="entry"
+              :class="{ note: entry.kind === 'note' }"
+            >
+              <div class="ref mono">{{ entry.ref }}</div>
+              <div class="entry-body">
+                <div class="role">{{ entry.kind === "note" ? "NOTE" : "SOURCE" }}</div>
+                <template v-if="entry.kind === 'source'">
+                  <template v-for="(part, index) in entry.segments" :key="index">
+                    <span v-if="part.equation" class="equation mono">{{ part.text }}</span>
+                    <div v-else class="body" :class="{ heading: part.heading }">
+                      {{ part.text }}
+                    </div>
+                  </template>
+                </template>
+                <template v-else>
+                  <div class="body">{{ entry.text }}</div>
+                  <div v-if="entry.quote" class="quote mono">{{ entry.quote }}</div>
+                </template>
+              </div>
+            </article>
+          </div>
+          <div class="stream-foot">
+            <span>Local parse · no model call</span>
+            <span class="mono">
+              SOURCE {{ transcript?.sourceCount ?? 0 }} · NOTE {{ transcript?.noteCount ?? 0 }}
+            </span>
+            <button type="button" class="ghost" @click="copyTranscript">
+              Copy transcript
+            </button>
+            <span v-if="copyTrace" class="trace mono" aria-live="polite">
+              {{ copyTrace }}
+            </span>
+          </div>
+        </div>
         <div v-else class="page-frame">
           <div class="page-zoom" :style="{ transform: `scale(${zoom})` }">
             <img
@@ -1444,8 +1540,26 @@ onBeforeUnmount(() => {
 
 .work { min-width: 0; display: flex; flex-direction: column; gap: var(--gutter); }
 .stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gutter); min-height: var(--row); }
+.head-right { display: flex; align-items: center; gap: var(--space-4); }
 .section-title { font: 600 var(--text-lead)/var(--leading-lead) var(--serif); }
 .folio { font-size: var(--text-micro); color: var(--ink-secondary); }
+
+.transcript { width: min(100%, 720px); margin: 0 auto; }
+.section-mark { display: flex; align-items: baseline; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: var(--line) solid var(--hairline); }
+.section-num { font-size: var(--text-micro); color: var(--accent); }
+.section-name { font-size: var(--text-chrome); color: var(--ink-secondary); }
+.stream { display: block; }
+.entry { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) 0; border-bottom: var(--line) solid var(--hairline); }
+.ref { font-size: var(--text-micro); line-height: var(--leading-micro); color: var(--ink-tertiary); text-align: right; padding-top: var(--line); }
+.role { font-size: var(--text-micro); line-height: var(--leading-micro); letter-spacing: 0.08em; color: var(--ink-tertiary); margin-bottom: var(--space-1); }
+.body { font-size: var(--text-body); line-height: var(--leading-body); color: var(--ink); }
+.heading { font-weight: 600; letter-spacing: 0.01em; }
+.equation { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: var(--text-chrome); line-height: var(--leading-micro); color: var(--ink-secondary); background: var(--surface); padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); display: inline-block; margin: var(--space-1) 0; }
+.entry.note .body { border-left: 2px solid var(--accent); padding-left: var(--space-3); }
+.entry.note .role { color: var(--accent); }
+.quote { font-size: var(--text-micro); color: var(--ink-tertiary); margin-top: var(--space-1); }
+.stream-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-4); font-size: var(--text-micro); color: var(--ink-secondary); }
+.trace { color: var(--ink-tertiary); }
 .page-frame { position: relative; margin: 0 auto; width: min(100%, 560px); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); background: var(--raised); box-shadow: 0 var(--space-2) var(--space-5) oklch(0.25 0.01 80 / 0.1); overflow: hidden; }
 .page-zoom { transform-origin: top left; transition: transform var(--dur) var(--ease); }
 .page-frame img { display: block; width: 100%; height: auto; }

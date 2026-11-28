@@ -330,3 +330,46 @@ routes in light and dark, at `docs/mocks/2026-11-28-calm-shell-production/`.
 Console clean — zero errors, zero warnings. Verified as images, not just DOM.
 
 Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.
+
+## 2026-11-28 — Reader transcript in production
+
+Owner asked whether the parser or UI bridge was set up to read book content in
+chat form, then chose Reader transcript from three readings of "chat format".
+Answer: parser yes (`book.py` `page()`, `line_map()`), bridge yes (`api.ts`
+`bookPage`, `bookLines`, `annotations`), chat shape no. This slice is that
+third piece, deterministic end to end — no model call, no streaming, no paid
+API.
+
+Mock first, approved against screenshots at
+`docs/mocks/2026-11-28-reader-transcript/`; owner yes recorded in its
+`design.md`. Four verified slices followed:
+
+1. `apps/web/src/lib/transcript.ts` — pure `buildTranscript` over `line_map()`,
+   not `page.text` (flat text drops equation glyphs). Joins consecutive lines
+   by id, splits at `1.4 × median(line.h)`, flags equations above
+   `1.6 × median`, places notes by vertical band then `createdAt`, strips PDF
+   control glyphs, never invents missing maths. `transcriptToText` backs copy.
+   `apps/web/tests/transcript.test.ts` runs 8 cases on real page-42 lines.
+2. `apps/web/src/views/ReaderView.vue` — `Page | Transcript` segment defaults
+   to `Page`; transcript renders section mark, `p` refs, `SOURCE` / `NOTE`
+   roles, headings, quotes, equation chips, counts and footer; empty, loading,
+   error and unavailable states reuse Reader messages.
+3. `apps/web/package.json` — web `test` script wired so `pnpm verify` runs the
+   transcript tests with the rest of the gate.
+4. `pnpm verify` exit 0 — 4 typechecks, web build, web:test 8/8, engine 69
+   passed, `Grid check PASS`.
+
+Live proof from `http://127.0.0.1:5180/reader` at 1440x900: page 42 transcript
+renders `§1.3`, 24 `SOURCE` blocks, `SOURCE 24 · NOTE 0`, `Local parse · no
+model call`. `prod-light.png` and `prod-dark.png` in the mock folder are the
+same view in both themes, captured after the final edit and reviewed as images.
+Console clean — only Vite debug lines. An earlier autofill issue belonged to
+the `/solve` surface before navigation; reload on `/reader` reproduces zero
+issues, so no out-of-scope edit was made. `Copy transcript` was clicked and the
+live trace printed `Copied`.
+
+Deviation recorded: `Copy transcript` lives in the transcript footer, not the
+state column as mocked. The production state column is tabbed; a command there
+would sit behind the active tab. One command, one place it can be seen.
+
+Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.

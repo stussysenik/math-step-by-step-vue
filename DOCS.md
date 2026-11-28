@@ -26,6 +26,40 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Calm shell live in production: neutral hue 250, quiet tabs, one primary action per surface; the 58-verb `Everything` atlas stays mock-only
 - `pnpm verify` green after calm adoption — 4 typechecks, web build, 69 engine tests, grid check
 - Live proof: eight 1440x900 shots, four routes in light and dark, `docs/mocks/2026-11-28-calm-shell-production/`; console clean
+- Reader transcript live: `Page | Transcript` segment, 24 `SOURCE` blocks from page 42, section mark, counts, `Copy transcript`; no model call
+- `pnpm verify` green after transcript — 4 typechecks, web build, web:test 8/8, engine 69 passed, grid check PASS
+- Live proof: `prod-light.png` and `prod-dark.png` in `docs/mocks/2026-11-28-reader-transcript/`; same view, console clean, `Copied` trace
+
+### Reader transcript — proposed 2026-11-28
+
+Owner asked whether the parser or UI bridge was set up to read book content in
+chat form. Answer: parser and bridge exist, chat shape does not. Owner chose
+**Reader transcript** from three meanings of "chat format".
+
+- Source of truth: `book.py` `line_map()` (not `page.text`). The line map keeps
+  equation tokens such as `v(t)  0.60022gh(t)` that the flat page text drops.
+- Shape: a page-scoped stream of `SOURCE` blocks plus `NOTE` messages, each
+  carrying a `p <n>` ref and the section ref. No persona, no avatar, no bubble —
+  neutral roles on hairlines, per `DESIGN.md`.
+- Grouping: consecutive lines joined in id order; split where the vertical gap
+  exceeds 1.4x the page's median line height. Control characters from PDF
+  extraction are stripped; missing glyphs are never reconstructed.
+- Notes: `api.annotations()` for the current book; a note is placed after the
+  last source block whose vertical band sits above the note's `y`, ties by
+  `createdAt`. Deterministic, no model call, no streaming, no paid API.
+- Surface: one `Page | Transcript` segment in the reader stage head; `Copy
+  transcript` is the single explicit command. Empty, loading and error states
+  are honest.
+- Gate: mock first at `docs/mocks/2026-11-28-reader-transcript/`. Production
+  code moves only after owner yes against the screenshots.
+
+Plan, in order; each slice verified before the next:
+
+1. Board, journal, mock, light + dark screenshots (this slice)
+2. Pure `buildTranscript` module + unit test against real page-42 line data
+3. `ReaderView.vue` segment and transcript render, wired to `bookPage`, `bookLines`, `annotations`
+4. `pnpm verify`, live light + dark screenshot replay, console clean
+5. Local commit only — push, PR and reviewer replies stay owner-gated
 
 ### Approved reader build — owner yes 2026-11-28
 
@@ -80,3 +114,8 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Calm shell: quiet tabs, theme shows `Light`/`Dark`, fake session chip removed — grid + build exit 0
 - 2026-11-28 — done — Calm framing: solver, library, reader, study; one primary action per surface — `pnpm verify` exit 0, 69 tests
 - 2026-11-28 — done — Live proof: eight 1440x900 shots, 4 routes × light/dark, console clean — `docs/mocks/2026-11-28-calm-shell-production/`
+- 2026-11-28 — done — Reader transcript 1: spec, mock + light/dark shots — Chrome DevTools 1440x900, owner yes against `design.md`
+- 2026-11-28 — done — Reader transcript 2: pure `buildTranscript` + 8 tests — `web:test` 8/8 against real page-42 lines
+- 2026-11-28 — done — Reader transcript 3: segment, render, notes, equations, copy, honest states — `vue-tsc --noEmit` exit 0
+- 2026-11-28 — done — Reader transcript 4: gate + live proof — `pnpm verify` exit 0, `SOURCE 24 · NOTE 0`, `Copied`, console clean
+- 2026-11-28 — pending — Reader transcript 5: local commit — no push, PR or reviewer reply
