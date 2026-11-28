@@ -4,6 +4,29 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}
+
+:root[data-disabled~="chrome-text-micro-labels"] .micro,
+:root[data-disabled~="chrome-text-stage-heading"] main h1,
+:root[data-disabled~="chrome-text-expression"] .statement,
+:root[data-disabled~="chrome-text-expression"] .equation,
+:root[data-disabled~="chrome-text-helper-hint"] .hint,
+:root[data-disabled~="chrome-text-counts"] .count,
+:root[data-disabled~="chrome-text-counts"] .number,
+:root[data-disabled~="chrome-text-monospace-values"] .mono,
+:root[data-disabled~="chrome-text-toasts"] .toast {
+  display: none !important;
+}
+
 html,
 body,
 #app {

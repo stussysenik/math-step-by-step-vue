@@ -437,3 +437,36 @@ colour scheme emulation leaves it light, so dark proof comes from the in-app
 toggle. Console: zero errors, zero warnings.
 
 Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.
+
+## 2026-11-29 — control board
+
+- Owner asked for the ultimate modular board beside the theme tool, then: "solve
+  all the state stuff … very must be working well". Every switch now changes
+  DOM, handlers or persisted state; none is decorative.
+- `features.ts` owns 96 typed flags, four-surface order and hidden list under
+  one validated `mss.features` key. Unknown ids, non-boolean values, duplicate
+  or partial orders and an all-hidden set are rejected on load. Locked ids
+  (`invariants-*`) are always enabled and their switches are disabled.
+- Ids are group-scoped (`solver-solve`, `reader-page-zoom`, …) because four
+  labels repeat across groups; a canonical list lives in one file so the
+  panel, directive and storage validation cannot drift.
+- A right drawer holds the board, not a popover: 96 rows need their own scroll,
+  a filter and a Theme control. Hiding the header theme tool stays reversible.
+- `v-feature` hides regions reactively; behavioral flags guard the owning
+  handler (`solve`, `check`, `deleteSpot`, `startDrag`, shortcuts, event
+  tracking, learner/annotation loads). Chrome text and reduced-motion flags
+  drive root attributes consumed by `theme.css`.
+- The last visible surface cannot be hidden; hiding the active one redirects
+  to the first visible surface. Reorder and visibility survive reload.
+- `pnpm verify` exit 0 — 4 typechecks, web build, web:test 8/8, engine 69,
+  `Grid check PASS`. The first typecheck caught a Map iteration bug in the
+  directive watcher (`for…of` yielded `[el, fn]`); fixed to `.values()`.
+- Live replay at 1440x900 and 390x844x2: panel 96 rows, 3 locked switches,
+  `96 / 96 on`; brand off persisted across reload; Solve off hid the button;
+  hiding Solver redirected `/solve` → `/reader`; grip ArrowUp reordered
+  surfaces and survived reload; Restore defaults returned all 96, default
+  order and full visibility. Both-theme and mobile proof:
+  `docs/mocks/2026-11-29-settings/prod-{light,dark,mobile}.png`.
+- Reader replay emitted a 500 on `/learner/<session>/state` from the running
+  local API. No API or engine code changed in this task.
+- Owner authorized push in this turn. No PR, reviewer reply or release.

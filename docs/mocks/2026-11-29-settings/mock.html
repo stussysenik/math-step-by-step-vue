@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Control board — mock</title>
+<style>
+/* Tokens copied verbatim from packages/design-system/src/tokens.css. */
+:root {
+  color-scheme: light;
+  --grid-unit: 4px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --tight: var(--space-1); --gutter: var(--space-2); --gap: var(--space-2);
+  --stage-gutter: var(--space-4); --row: var(--space-5); --touch: 44px;
+  --grid-columns: 12; --grid-gap: var(--space-4); --layout-max: 1440px;
+  --rail: 280px; --state: 220px;
+  --text-micro: 11px; --text-chrome: 12px; --text-body: 14px;
+  --text-lead: 20px; --text-display: 28px;
+  --leading-micro: 16px; --leading-chrome: 16px; --leading-body: 20px;
+  --leading-lead: 28px; --leading-display: 36px;
+  --radius-sm: 2px; --radius-md: 4px; --radius-lg: 8px; --line: 1px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --dur-fast: 120ms; --dur: 200ms;
+  --z-base: 0; --z-sticky: 10; --z-dropdown: 20; --z-backdrop: 30;
+  --z-modal: 40; --z-toast: 50; --z-tooltip: 60;
+  --paper-light: oklch(0.985 0.004 250); --paper-dark: oklch(0.20 0.012 250);
+  --surface-light: oklch(0.995 0.002 250); --surface-dark: oklch(0.25 0.012 250);
+  --raised-light: oklch(0.995 0.002 250); --raised-dark: oklch(0.29 0.014 250);
+  --ink-light: oklch(0.24 0.012 250); --ink-dark: oklch(0.94 0.008 250);
+  --ink-secondary-light: oklch(0.48 0.012 250); --ink-secondary-dark: oklch(0.74 0.010 250);
+  --ink-tertiary-light: oklch(0.62 0.010 250); --ink-tertiary-dark: oklch(0.60 0.010 250);
+  --hairline-light: oklch(0.905 0.006 250); --hairline-dark: oklch(0.33 0.010 250);
+  --accent-light: oklch(0.46 0.080 250); --accent-dark: oklch(0.72 0.075 250);
+  --accent-soft-light: oklch(0.965 0.012 250); --accent-soft-dark: oklch(0.27 0.015 250);
+  --verified-light: oklch(0.52 0.09 150); --verified-dark: oklch(0.78 0.1 150);
+  --verified-soft-light: oklch(0.94 0.03 150); --verified-soft-dark: oklch(0.27 0.045 150);
+  --refused-light: oklch(0.53 0.12 30); --refused-dark: oklch(0.76 0.11 30);
+  --refused-soft-light: oklch(0.94 0.034 30); --refused-soft-dark: oklch(0.27 0.045 30);
+  --paper: var(--paper-light); --surface: var(--surface-light); --raised: var(--raised-light);
+  --ink: var(--ink-light); --ink-secondary: var(--ink-secondary-light);
+  --ink-tertiary: var(--ink-tertiary-light); --hairline: var(--hairline-light);
+  --accent: var(--accent-light); --accent-soft: var(--accent-soft-light);
+  --verified: var(--verified-light); --verified-soft: var(--verified-soft-light);
+  --refused: var(--refused-light); --refused-soft: var(--refused-soft-light);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--paper-dark); --surface: var(--surface-dark); --raised: var(--raised-dark);
+  --ink: var(--ink-dark); --ink-secondary: var(--ink-secondary-dark);
+  --ink-tertiary: var(--ink-tertiary-dark); --hairline: var(--hairline-dark);
+  --accent: var(--accent-dark); --accent-soft: var(--accent-soft-dark);
+  --verified: var(--verified-dark); --verified-soft: var(--verified-soft-dark);
+  --refused: var(--refused-dark); --refused-soft: var(--refused-soft-dark);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper); color: var(--ink); overflow: hidden;
+  font: 400 var(--text-body)/var(--leading-body) -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+button:disabled { cursor: default; opacity: .4; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-motion="reduce"] * { transition-duration: 0s !important; animation-duration: 0s !important; }
+.micro { font-size: var(--text-micro); color: var(--ink-secondary); letter-spacing: .06em; text-transform: uppercase; }
+[hidden] { display: none !important; }
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* header */
+.top {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  height: 56px; padding: 0 32px;
+  border-bottom: var(--line) solid var(--hairline); background: var(--paper);
+}
+.brand { font-size: var(--text-body); font-weight: 600; letter-spacing: -.01em; }
+.tools { display: flex; align-items: center; gap: var(--space-1); }
+.tool {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-md);
+  color: var(--ink-secondary); font-size: var(--text-chrome);
+}
+.tool:hover { background: var(--accent-soft); color: var(--ink); }
+.tool[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+.gear { font-size: 14px; line-height: 1; }
+
+/* control board drawer */
+.panel {
+  position: fixed; top: 56px; right: 0; z-index: var(--z-dropdown);
+  display: flex; flex-direction: column; width: 360px; height: calc(100vh - 56px);
+  background: var(--surface); border-left: var(--line) solid var(--hairline);
+}
+.panel-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  height: 40px; padding: 0 var(--space-4) 0 var(--space-4);
+  border-bottom: var(--line) solid var(--hairline);
+}
+.panel-title { font-size: var(--text-body); font-weight: 600; }
+.icon-btn {
+  display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: var(--radius-sm); color: var(--ink-tertiary); font-size: 16px;
+}
+.icon-btn:hover { background: var(--accent-soft); color: var(--ink); }
+.filter-wrap { flex: none; padding: var(--space-2) var(--space-4); border-bottom: var(--line) solid var(--hairline); }
+.filter {
+  width: 100%; height: 28px; padding: 0 var(--space-2);
+  border: var(--line) solid var(--hairline); border-radius: var(--radius-sm);
+  background: var(--paper); font-size: var(--text-chrome);
+}
+.filter::placeholder { color: var(--ink-tertiary); }
+.panel-body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--space-4); }
+.group { padding: var(--space-3) 0 var(--space-2); border-bottom: var(--line) solid var(--hairline); }
+.group:last-child { border-bottom: 0; }
+.group-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-1); }
+.group-title { margin: 0; font: inherit; }
+.group-count { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: var(--text-micro); color: var(--ink-tertiary); }
+.row {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: 24px; padding: var(--space-1) 0;
+}
+.row-name { flex: 1; font-size: var(--text-chrome); color: var(--ink); }
+.row.off .row-name { color: var(--ink-tertiary); }
+.switch {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 20px; border-radius: var(--radius-sm);
+  border: var(--line) solid var(--hairline);
+  color: var(--ink-secondary); font-size: var(--text-micro); font-weight: 500;
+}
+.switch[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.col-head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 24px; padding: 0 0 0 var(--space-7);
+  border-bottom: var(--line) solid var(--hairline);
+}
+.surface-row { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row); }
+.grip {
+  display: grid; place-items: center; flex: none; width: 20px; height: var(--row);
+  color: var(--ink-tertiary); font-size: 14px; cursor: grab;
+}
+.grip:active { cursor: grabbing; }
+.surface-name { flex: 1; font-size: var(--text-chrome); }
+.surface-row.off .surface-name { color: var(--ink-tertiary); }
+.surface-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.panel-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 var(--space-4);
+  border-top: var(--line) solid var(--hairline);
+}
+.total { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: var(--text-micro); color: var(--ink-secondary); }
+.link-btn { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--ink-secondary); font-size: var(--text-chrome); }
+.link-btn:hover { background: var(--accent-soft); color: var(--ink); }
+.primary {
+  height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-md);
+  background: var(--accent); color: var(--paper-light); font-size: var(--text-chrome); font-weight: 500;
+}
+
+/* nav + stage: these react to the board */
+.surfaces {
+  flex: none; display: flex; align-items: center; gap: var(--space-8);
+  height: 44px; padding: 0 32px;
+  border-bottom: var(--line) solid var(--hairline); background: var(--paper);
+}
+.surface-link {
+  display: inline-flex; align-items: center; height: 44px;
+  border-bottom: 2px solid transparent; color: var(--ink-tertiary);
+  font-size: var(--text-chrome); text-decoration: none; cursor: pointer;
+}
+.surface-link[aria-current="page"] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 500; }
+.view { flex: 1; overflow: auto; padding: var(--space-8) 32px; }
+.stage { max-width: 1120px; }
+.stage h1 { margin: 0 0 var(--space-2); font-size: var(--text-lead); font-weight: 600; letter-spacing: -.01em; }
+.expr { display: inline-block; padding: var(--space-3) var(--space-4); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+.empty-hint { margin-top: var(--space-5); color: var(--ink-tertiary); font-size: var(--text-chrome); }
+@media (max-width: 480px) {
+  .top, .surfaces { padding: 0 var(--space-4); }
+  .brand { font-size: var(--text-chrome); }
+  .tool { padding: 0 var(--space-2); }
+  .surfaces { gap: var(--space-4); }
+  .panel { width: min(360px, calc(100vw - 2 * var(--space-3))); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span id="brand" class="brand">math-step-by-step</span>
+    <div class="tools">
+      <button id="theme" class="tool" type="button">Light</button>
+      <button id="settings" class="tool" type="button" aria-expanded="false" aria-controls="panel">
+        <span class="gear" aria-hidden="true">⚙</span> Control board
+      </button>
+    </div>
+  </header>
+  <nav id="nav" class="surfaces" aria-label="Surfaces"><div id="tabs" style="display:flex;gap:var(--space-8)"></div></nav>
+  <main class="view">
+    <div class="stage">
+      <span id="stage-micro" class="micro">One primary action per surface</span>
+      <h1 id="stage-title">Solve</h1>
+      <div id="expr" class="expr">x² − 5x + 6 = 0</div>
+      <div id="hint" class="empty-hint">Settings are local to this browser · no account, no server</div>
+    </div>
+  </main>
+</div>
+<section id="panel" class="panel" hidden aria-label="Control board">
+  <div class="panel-head">
+    <span class="panel-title">Control board</span>
+    <button id="close" class="icon-btn" type="button" aria-label="Close control board">×</button>
+  </div>
+  <div class="filter-wrap">
+    <input id="filter" class="filter" type="search" placeholder="Filter modules" aria-label="Filter modules" />
+  </div>
+  <div id="body" class="panel-body"></div>
+  <div class="panel-foot">
+    <span id="total" class="total"></span>
+    <div class="tools">
+      <button id="reset" class="link-btn" type="button">Restore defaults</button>
+      <button id="done" class="primary" type="button">Done</button>
+    </div>
+  </div>
+</section>
+<script>
+const NAMES = { solve: "Solver", reader: "Reader", library: "Library", study: "Study" };
+const SURFACES = Object.keys(NAMES);
+const GROUPS = [
+  ["Workspace", ["Surface tabs", "Brand", "Theme tool", "Session id", "Safe-area insets", "Touch targets", "Reduced motion", "Keyboard shortcuts"]],
+  ["Solver", ["Problem path", "Problem library", "Editor", "Ctrl+Enter", "Modes", "Solve", "Busy state", "Badge + count", "Step timeline", "Refusal reason", "Show all steps", "Check answer", "Empty states", "State rail", "Provenance"]],
+  ["Reader page", ["Book identity", "Shelf + switch", "Import PDF", "Pager", "Deep link", "Zoom", "Contents", "Coverage meters", "Page image", "Text fallback", "Line drag", "Line highlight", "Spot pinning", "Read dimming", "Locate", "Find rail", "Transcript", "Show on page", "Provenance trace"]],
+  ["Reader ask", ["Ask composer", "Quote", "Intent chips", "Explain hits", "Refusal card", "Prompt selection", "Problem kinds", "Solve modes"]],
+  ["Reader panels", ["Panel tabs", "Study panel", "Section problems", "Note editor", "Delete spot", "Spot list", "Copy notes", "Step player", "Show all steps", "Deck examples", "Build book", "Tutor copy", "Progress stats", "Weak pages", "Copy packet", "Toasts"]],
+  ["Library", ["Text filter", "Topic filter", "Problem rows", "Concept tags", "Source + license", "State rail", "Corpus states"]],
+  ["Study", ["Review", "Reset session", "Copy context", "Copy notes", "Metrics", "Weak pages", "Annotations", "State rail", "Next page"]],
+  ["Chrome & text", ["Micro labels", "Stage heading", "Expression", "Helper hint", "Counts", "Monospace values", "Toasts"]],
+  ["Data", ["Usage events", "Learner state", "Annotations sync", "Transcript parse"]],
+  ["Invariants", ["Focus ring", "Honest states", "One primary action"]],
+];
+const LOCKED = new Set(["Focus ring", "Honest states", "One primary action"]);
+const FLAGS = GROUPS.flatMap(([,items]) => items).map(s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""));
+const DEFAULTS = {
+  order: [...SURFACES], hidden: [], theme: "light",
+  flags: Object.fromEntries(FLAGS.map(f => [f, true])),
+};
+let state = structuredClone(DEFAULTS);
+let active = "solve";
+let filter = "";
+let dragging = null;
+const el = id => document.getElementById(id);
+const body = el("body"), panel = el("panel"), settingsBtn = el("settings");
+const key = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const visible = () => state.order.filter(id => !state.hidden.includes(id));
+const on = name => state.flags[key(name)];
+const count = items => items.filter(name => on(name)).length;
+
+function applyChrome() {
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.motion = on("Reduced motion") ? "reduce" : "full";
+  el("brand").hidden = !on("Brand");
+  el("theme").hidden = !on("Theme tool");
+  el("nav").hidden = !on("nav") || !visible().length;
+  el("stage-micro").hidden = !on("Micro labels");
+  el("stage-title").hidden = !on("Stage heading");
+  el("expr").hidden = !on("Expression");
+  el("hint").hidden = !on("Helper hint");
+  el("theme").textContent = state.theme === "dark" ? "Dark" : "Light";
+}
+function renderNav() {
+  el("tabs").innerHTML = "";
+  for (const id of visible()) {
+    const a = document.createElement("a");
+    a.className = "surface-link"; a.textContent = NAMES[id];
+    if (id === active) a.setAttribute("aria-current", "page");
+    a.addEventListener("click", () => { active = id; render(); });
+    el("tabs").appendChild(a);
+  }
+  el("stage-title").textContent = NAMES[active];
+}
+function renderBoard() {
+  body.innerHTML = "";
+  for (const [title, items] of GROUPS) {
+    const shown = items.filter(name => name.toLowerCase().includes(filter));
+    if (!shown.length) continue;
+    const section = document.createElement("section");
+    section.className = "group";
+    const head = document.createElement("div");
+    head.className = "group-head";
+    const h = document.createElement("h2"); h.className = "micro group-title"; h.textContent = title;
+    const c = document.createElement("span"); c.className = "group-count"; c.textContent = count(items) + " / " + items.length;
+    head.append(h, c); section.appendChild(head);
+    if (title === "Workspace") {
+      const col = document.createElement("div"); col.className = "col-head";
+      col.innerHTML = '<span class="micro">Surface</span><span class="micro">Show</span>';
+      section.appendChild(col);
+      const ul = document.createElement("ul"); ul.style.cssText = "list-style:none;margin:0;padding:0";
+      for (const id of state.order) {
+        const li = document.createElement("li");
+        li.className = "surface-row" + (state.hidden.includes(id) ? " off" : "");
+        const grip = document.createElement("button");
+        grip.className = "grip"; grip.type = "button"; grip.textContent = "⠿";
+        grip.title = "Drag to reorder · arrow keys to move";
+        grip.setAttribute("aria-label", "Move " + NAMES[id]);
+        grip.addEventListener("keydown", e => {
+          const i = state.order.indexOf(id);
+          const j = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1;
+          if (j < 0 || j >= state.order.length) return;
+          e.preventDefault();
+          [state.order[i], state.order[j]] = [state.order[j], state.order[i]]; render();
+          body.querySelectorAll(".grip")[j].focus();
+        });
+        const name = document.createElement("span"); name.className = "surface-name"; name.textContent = NAMES[id];
+        const box = document.createElement("input"); box.type = "checkbox";
+        box.checked = !state.hidden.includes(id);
+        box.setAttribute("aria-label", "Show " + NAMES[id]);
+        const last = visible().length === 1 && !state.hidden.includes(id);
+        box.disabled = last;
+        box.addEventListener("change", () => {
+          state.hidden = box.checked ? state.hidden.filter(x => x !== id) : [...state.hidden, id];
+          if (state.hidden.includes(active)) active = visible()[0];
+          render();
+        });
+        li.addEventListener("dragstart", () => { dragging = id; });
+        li.addEventListener("dragover", e => e.preventDefault());
+        li.addEventListener("drop", e => {
+          e.preventDefault(); if (!dragging || dragging === id) return;
+          const from = state.order.indexOf(dragging), to = state.order.indexOf(id);
+          state.order.splice(from, 1); state.order.splice(to, 0, dragging); render();
+        });
+        li.append(grip, name, box); ul.appendChild(li);
+      }
+      section.appendChild(ul);
+    }
+    for (const name of shown) {
+      const flag = key(name);
+      const row = document.createElement("div"); row.className = "row" + (on(name) ? "" : " off");
+      const label = document.createElement("span"); label.className = "row-name"; label.textContent = name;
+      const sw = document.createElement("button");
+      sw.className = "switch"; sw.type = "button"; sw.textContent = on(name) ? "On" : "Off";
+      sw.setAttribute("aria-pressed", String(on(name)));
+      sw.setAttribute("aria-label", name);
+      if (LOCKED.has(name)) {
+        sw.disabled = true;
+        sw.title = "Invariant — cannot be switched off";
+      } else {
+        sw.addEventListener("click", () => { state.flags[flag] = !state.flags[flag]; render(); });
+      }
+      row.append(label, sw); section.appendChild(row);
+    }
+    body.appendChild(section);
+  }
+  const total = FLAGS.reduce((n, f) => n + (state.flags[f] ? 1 : 0), 0);
+  el("total").textContent = total + " / " + FLAGS.length + " on";
+}
+function render() { applyChrome(); renderNav(); renderBoard(); }
+function setPanel(open) {
+  panel.hidden = !open;
+  settingsBtn.setAttribute("aria-expanded", String(open));
+  if (!open) settingsBtn.focus();
+}
+settingsBtn.addEventListener("click", () => setPanel(panel.hidden));
+el("close").addEventListener("click", () => setPanel(false));
+el("done").addEventListener("click", () => setPanel(false));
+document.addEventListener("click", e => { if (!panel.hidden && !e.target.closest(".panel") && !e.target.closest("#settings")) setPanel(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) setPanel(false); });
+el("filter").addEventListener("input", e => { filter = e.target.value.trim().toLowerCase(); renderBoard(); });
+el("reset").addEventListener("click", () => { state = structuredClone(DEFAULTS); active = "solve"; filter = ""; el("filter").value = ""; render(); });
+el("theme").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; render(); });
+if (new URLSearchParams(location.search).has("panel")) setPanel(true);
+render();
+</script>
+</body>
+</html>

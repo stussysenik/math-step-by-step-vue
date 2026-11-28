@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SolveResponse } from "contracts";
+import { enabled } from "../features.ts";
 
 const props = defineProps<{
   busy: boolean;
@@ -11,7 +12,7 @@ const props = defineProps<{
 <template>
   <section class="answer" aria-live="polite">
     <div v-if="props.busy" class="state">
-      <span class="spinner" aria-hidden="true" />
+      <span v-feature="'solver-busy-state'" class="spinner" aria-hidden="true" />
       <span>Verifying</span>
     </div>
 
@@ -21,7 +22,7 @@ const props = defineProps<{
     </div>
 
     <div v-else-if="props.result" class="body">
-      <div class="summary">
+      <div v-feature="'solver-badge-count'" class="summary">
         <span
           class="badge"
           :class="props.result.badge === 'verified' ? 'verified' : 'refused'"
@@ -32,14 +33,18 @@ const props = defineProps<{
         <span class="mono count">{{ props.result.mode }}</span>
       </div>
 
-      <p v-if="props.result.badge === 'refused'" class="reason">
+      <p v-if="props.result.badge === 'refused'" v-feature="'solver-refusal-reason'" class="reason">
         {{ props.result.reason ?? "No verified step" }}
       </p>
 
       <template v-else>
         <div class="final mono">{{ props.result.answer }}</div>
-        <ol class="timeline">
-          <li v-for="step in props.result.steps" :key="step.index" class="step">
+        <ol v-feature="'solver-step-timeline'" class="timeline">
+          <li
+            v-for="step in enabled('solver-show-all-steps') ? props.result.steps : props.result.steps.slice(0, 1)"
+            :key="step.index"
+            class="step"
+          >
             <span class="rail">
               <span class="dot mono">{{ step.index }}</span>
               <span v-if="step.index < props.result.step_count" class="line" />
@@ -54,7 +59,7 @@ const props = defineProps<{
       </template>
     </div>
 
-    <div v-else class="state muted">No answer</div>
+    <div v-else v-feature="'solver-empty-states'" class="state muted">No answer</div>
   </section>
 </template>
 

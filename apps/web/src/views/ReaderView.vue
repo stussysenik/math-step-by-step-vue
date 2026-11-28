@@ -23,6 +23,7 @@ import type {
   Step,
 } from "contracts";
 import { api } from "../api.ts";
+import { enabled } from "../features.ts";
 import { buildTranscript, transcriptToText, type SourceEntry } from "../lib/transcript.ts";
 import { flushEvents, session, track } from "../session.ts";
 
@@ -148,7 +149,7 @@ const activeSpot = computed(
 const sectionNumber = computed(() => pageData.value?.section_number ?? null);
 const sectionId = computed(() => pageData.value?.section_id ?? null);
 const transcript = computed(() =>
-  lineMap.value?.available
+  enabled("data-transcript-parse") && lineMap.value?.available
     ? buildTranscript(
         lineMap.value.lines,
         annotations.value,
@@ -215,6 +216,7 @@ function coverageText(id: string): string {
 }
 
 function toast(message: string): void {
+  if (!enabled("reader-panels-toasts")) return;
   toastText.value = message;
   if (toastTimer !== undefined) clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => (toastText.value = ""), 1400);
@@ -250,14 +252,17 @@ function snippetParts(snippet: string): { text: string; hit: boolean }[] {
 
 async function refreshLearner(): Promise<void> {
   await flushEvents();
-  const [spots, state, packet] = await Promise.all([
-    api.annotations(session.value, bookId.value ?? undefined),
-    api.learnerState(session.value),
-    api.learnerContext(session.value),
-  ]);
-  annotations.value = spots.items;
-  learnerState.value = state;
-  learnerContext.value = packet;
+  if (enabled("data-learner-state")) {
+    const [state, packet] = await Promise.all([
+      api.learnerState(session.value),
+      api.learnerContext(session.value),
+    ]);
+    learnerState.value = state;
+    learnerContext.value = packet;
+  }
+  if (enabled("data-annotations-sync")) {
+    annotations.value = (await api.annotations(session.value, bookId.value ?? undefined)).items;
+  }
 }
 
 async function loadBooks(): Promise<void> {
@@ -267,8 +272,10 @@ async function loadBooks(): Promise<void> {
     books.value = result.items;
     bookId.value = result.default ?? result.items[0]?.id ?? null;
     shelf.value = result.items.length ? "content" : "empty";
-    const linked = Number(route.query.page);
-    if (Number.isInteger(linked) && linked >= 1) page.value = linked;
+    if (enabled("reader-page-deep-link")) {
+      const linked = Number(route.query.page);
+      if (Number.isInteger(linked) && linked >= 1) page.value = linked;
+    }
     if (bookId.value) await loadMeta();
     else annotations.value = [];
   } catch {
@@ -391,6 +398,7 @@ function stopDrag(): void {
 }
 
 function startDrag(event: MouseEvent): void {
+  if (!enabled("reader-page-line-drag")) return;
   if (study.value !== "point" || !lineMap.value?.available) return;
   if ((event.target as HTMLElement).closest(".pin")) return;
   const start = pointAt(event);
@@ -686,6 +694,7 @@ async function saveNote(): Promise<void> {
 }
 
 async function deleteSpot(): Promise<void> {
+  if (!enabled("reader-panels-delete-spot")) return;
   const id = activeSpotId.value;
   if (!id || !window.confirm("Delete this spot?")) return;
   trackSpot(
@@ -768,6 +777,7 @@ function useProblem(problem: Problem): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+  if (!enabled("workspace-keyboard-shortcuts")) return;
   const target = event.target as HTMLElement;
   const typing = target.tagName === "INPUT" || target.tagName === "TEXTAREA";
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -839,8 +849,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="reader">
     <header class="topbar">
-      <div class="book-title">{{ meta?.title ?? "Reader" }}</div>
-      <label class="locate" title="Locate anything">
+      <div v-feature="'reader-page-book-identity'" class="book-title">{{ meta?.title ?? "Reader" }}</div>
+      <label v-feature="'reader-page-locate'" class="locate" title="Locate anything">
         <span class="icon mono">⌘K</span>
         <input
           ref="searchRef"
@@ -866,7 +876,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <div class="spacer"></div>
-      <div class="pager">
+      <div v-feature="'reader-page-pager'" class="pager">
         <button type="button" class="iconbtn" aria-label="Previous page" @click="go(-1)">←</button>
         <input
           class="page-input mono"
@@ -878,7 +888,7 @@ onBeforeUnmount(() => {
         <span class="micro mono">/ {{ meta?.page_count ?? 0 }}</span>
         <button type="button" class="iconbtn" aria-label="Next page" @click="go(1)">→</button>
       </div>
-      <div class="zoom">
+      <div v-feature="'reader-page-zoom'" class="zoom">
         <button type="button" class="iconbtn" aria-label="Zoom out" @click="setZoom(zoom - 0.25)">−</button>
         <span class="zoom-label mono">{{ Math.round(zoom * 100) }}%</span>
         <button type="button" class="iconbtn" aria-label="Zoom in" @click="setZoom(zoom + 0.25)">+</button>
@@ -899,7 +909,7 @@ onBeforeUnmount(() => {
           </div>
           <div v-else-if="shelf === 'empty'" class="message">No books yet</div>
           <template v-else>
-            <div v-for="book in books" :key="book.id" class="book-card">
+            <div v-for="book in books" :key="book.id" v-feature="'reader-page-shelf-switch'" class="book-card">
               <div class="spine">{{ book.title.slice(0, 9) }}</div>
               <div>
                 <h3>{{ book.title }}</h3>
@@ -918,13 +928,13 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </template>
-          <label class="ghost import">
+          <label v-feature="'reader-page-import-pdf'" class="ghost import">
             {{ importing ? "Importing" : "＋ Import PDF" }}
             <input name="pdf" type="file" accept="application/pdf" :disabled="importing" @change="importPdf" />
           </label>
         </section>
 
-        <section class="block">
+        <section v-feature="'reader-page-contents'" class="block">
           <div class="block-head">
             <span class="micro">Contents</span>
             <span class="count mono">{{ coverageLoading ? "…" : meta?.toc.length ?? 0 }}</span>
@@ -940,7 +950,7 @@ onBeforeUnmount(() => {
               @click="jump(entry.start); track({ verb: 'toc_jump', page: entry.start, section: entry.title, object: bookId ?? undefined })"
             >
               <span class="t">{{ entry.title }}</span>
-              <span class="sub">
+              <span v-feature="'reader-page-coverage-meters'" class="sub">
                 <span
                   v-if="coverageById[entry.id]"
                   class="meter"
@@ -954,7 +964,7 @@ onBeforeUnmount(() => {
           </nav>
         </section>
 
-        <section class="block">
+        <section v-feature="'reader-page-find-rail'" class="block">
           <div class="block-head">
             <span class="micro">Find · {{ located?.kind ?? "text" }}</span>
             <span class="count mono">{{ searchRefCount }}</span>
@@ -986,7 +996,7 @@ onBeforeUnmount(() => {
         <div class="stage-head">
           <span class="section-title">{{ pageData?.section ?? "Reader" }}</span>
           <div class="head-right">
-            <div class="segment" role="group" aria-label="Reader view">
+            <div v-feature="'reader-page-transcript'" class="segment" role="group" aria-label="Reader view">
               <button
                 type="button"
                 :class="{ active: readerView === 'page' }"
@@ -1015,7 +1025,7 @@ onBeforeUnmount(() => {
           v-else-if="readerView === 'transcript' && !transcript"
           class="message"
         >
-          Transcript unavailable — import the PDF again to enable line parsing
+          {{ enabled("data-transcript-parse") ? "Transcript unavailable — import the PDF again to enable line parsing" : "Transcript parsing disabled" }}
         </div>
         <div v-else-if="readerView === 'transcript'" class="transcript">
           <div class="section-mark">
@@ -1033,6 +1043,7 @@ onBeforeUnmount(() => {
             >
               <button
                 v-if="entry.kind === 'source'"
+                v-feature="'reader-page-show-on-page'"
                 type="button"
                 class="ref mono"
                 :title="`Show on page · ${entry.ref}`"
@@ -1073,19 +1084,20 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div v-else class="page-frame">
-          <div class="page-zoom" :style="{ transform: `scale(${zoom})` }">
+          <div ref="frame" class="page-zoom" :style="{ transform: `scale(${zoom})` }">
             <img
               v-if="!imageFailed"
+              v-feature="'reader-page-page-image'"
               :src="api.pageImage(page, bookId ?? undefined)"
               :alt="`Page ${page}`"
               @error="imageFailed = true"
             />
-            <p v-else class="page-text">{{ pageData.text }}</p>
+            <p v-else v-feature="'reader-page-text-fallback'" class="page-text">{{ pageData.text }}</p>
             <div
-              ref="frame"
+              v-feature="'reader-page-spot-pinning'"
               class="pin-layer"
               :class="{ armed: study === 'study' }"
-              :style="{ opacity: study === 'read' ? 0.35 : 1 }"
+              :style="{ opacity: study === 'read' && enabled('reader-page-read-dimming') ? 0.35 : 1 }"
               @click="pinSpot"
             >
               <button
@@ -1103,6 +1115,7 @@ onBeforeUnmount(() => {
             </div>
             <div
               v-if="lineMap?.available"
+              v-feature="'reader-page-line-highlight'"
               class="line-layer"
               :class="{ armed: study === 'point' }"
               @mousedown="startDrag"
@@ -1125,10 +1138,10 @@ onBeforeUnmount(() => {
               ></div>
             </div>
           </div>
-          <div v-if="composerOpen" class="askbar">
+          <div v-if="composerOpen" v-feature="'reader-ask-ask-composer'" class="askbar">
             <div class="row1">
               <span class="micro">Ask about {{ selectedLines.length }} line{{ selectedLines.length === 1 ? "" : "s" }}</span>
-              <span class="quote mono">{{ selectedQuote }}</span>
+              <span v-feature="'reader-ask-quote'" class="quote mono">{{ selectedQuote }}</span>
               <button type="button" class="ghost" aria-label="Dismiss composer" @click="closeComposer">×</button>
             </div>
             <div class="row2">
@@ -1145,6 +1158,7 @@ onBeforeUnmount(() => {
               <button
                 v-for="intent in askIntents"
                 :key="intent.id"
+                v-feature="'reader-ask-intent-chips'"
                 type="button"
                 class="chip"
                 :class="{ active: askIntent === intent.id }"
@@ -1156,7 +1170,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
-        <div class="stage-foot">
+        <div v-feature="'reader-page-provenance-trace'" class="stage-foot">
           <span>
             {{
               lineMap?.available
@@ -1171,7 +1185,7 @@ onBeforeUnmount(() => {
       </main>
 
       <aside class="state">
-        <div class="tabs" role="tablist">
+        <div v-feature="'reader-panels-panel-tabs'" class="tabs" role="tablist">
           <button
             v-for="item in tabs"
             :key="item.id"
@@ -1185,13 +1199,13 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <section v-show="tab === 'study'" class="panel" role="tabpanel">
-          <div v-if="explainHits.length || explainRefusal" class="answer-card">
+        <section v-show="tab === 'study'" v-feature="'reader-panels-study-panel'" class="panel" role="tabpanel">
+          <div v-if="explainHits.length || explainRefusal" v-feature="'reader-ask-explain-hits'" class="answer-card">
             <div class="head">
               <span class="label">Located · {{ pageData?.section ?? "Book" }}</span>
               <span class="src mono">p {{ page }}</span>
             </div>
-            <div v-if="explainRefusal" class="a">{{ explainRefusal }}</div>
+            <div v-if="explainRefusal" v-feature="'reader-ask-refusal-card'" class="a">{{ explainRefusal }}</div>
             <div v-else v-for="(hit, index) in explainHits" :key="index" class="a">
               <button type="button" class="ghost" @click="jump(hit.page); hit.line && flashRing(hit.line.id)">p {{ hit.page }}</button>
               — {{ hit.snippet }}
@@ -1202,14 +1216,14 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div class="block-head">
+          <div v-feature="'reader-panels-section-problems'" class="block-head">
             <span class="micro">Section problems</span>
             <span class="count mono">{{ sectionProblems.length }}</span>
           </div>
-          <div v-if="!sectionProblems.length" class="message">
+          <div v-if="!sectionProblems.length" v-feature="'reader-panels-section-problems'" class="message">
             No authored problems for this section
           </div>
-          <div v-else class="chips">
+          <div v-else v-feature="'reader-panels-section-problems'" class="chips">
             <button
               v-for="problem in sectionProblems"
               :key="problem.id"
@@ -1225,17 +1239,17 @@ onBeforeUnmount(() => {
             <span class="micro">
               {{ activeSpot ? `Spot · ${activeSpot.kind}` : "New spot" }}
             </span>
-            <button v-if="activeSpot" type="button" class="ghost" @click="deleteSpot">Delete</button>
+            <button v-if="activeSpot" v-feature="'reader-panels-delete-spot'" type="button" class="ghost" @click="deleteSpot">Delete</button>
           </div>
-          <label class="field">
+          <label v-feature="'reader-panels-note-editor'" class="field">
             <span class="micro">Note</span>
             <textarea v-model="noteText" name="note" rows="2" @change="saveNote"></textarea>
           </label>
-          <label class="field">
+          <label v-feature="'reader-panels-note-editor'" class="field">
             <span class="micro">Problem</span>
             <textarea v-model="problemText" name="problem" rows="3"></textarea>
           </label>
-          <div class="chips">
+          <div v-feature="'reader-ask-problem-kinds'" class="chips">
             <button
               v-for="item in kinds"
               :key="item"
@@ -1248,7 +1262,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
           <div class="row">
-            <div class="chips">
+            <div v-feature="'reader-ask-solve-modes'" class="chips">
               <button
                 v-for="item in solveModes"
                 :key="item"
@@ -1266,7 +1280,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-if="solveError" class="message error">{{ solveError }}</div>
-          <div v-else-if="answer" class="answer" :class="{ refused: answer.badge === 'refused' }">
+          <div v-else-if="answer && (answer.badge !== 'refused' || enabled('reader-ask-refusal-card'))" class="answer" :class="{ refused: answer.badge === 'refused' }">
             <div class="res">
               <strong>{{ answer.answer ?? answer.reason ?? "No answer" }}</strong>
               <span class="micro mono">{{ answer.step_count }} steps · {{ answer.badge }}</span>
@@ -1289,12 +1303,12 @@ onBeforeUnmount(() => {
             A full verified answer appears here. Drag a line on the page to ask, or pin a problem in Study mode.
           </p>
 
-          <div class="spot-list">
+          <div v-feature="'reader-panels-spot-list'" class="spot-list">
             <div class="block-head">
               <span class="micro">
                 {{ pageSpots.length }} spots · {{ pageSpots.filter((spot) => spot.note).length }} notes
               </span>
-              <button type="button" class="ghost" @click="copy(notesText, 'Notes copied', 'copy_notes')">
+              <button v-feature="'reader-panels-copy-notes'" type="button" class="ghost" @click="copy(notesText, 'Notes copied', 'copy_notes')">
                 Copy notes
               </button>
             </div>
@@ -1317,7 +1331,7 @@ onBeforeUnmount(() => {
         <section v-show="tab === 'steps'" class="panel" role="tabpanel">
           <div v-if="!playerItem" class="message">Solve or open a deck item to walk its steps</div>
           <template v-else>
-            <div class="player" tabindex="0" @keydown="onPlayerKey">
+            <div v-feature="'reader-panels-step-player'" class="player" tabindex="0" @keydown="onPlayerKey">
               <div class="head">
                 <span class="label">{{ playerItem.label }} · {{ playerItem.badge }}</span>
                 <span class="count">{{ Math.min(stepIndex + 1, playerItem.step_count) }} <small>/ {{ playerItem.step_count }}</small></span>
@@ -1342,13 +1356,13 @@ onBeforeUnmount(() => {
                 <button type="button" class="navbtn" :disabled="stepIndex === 0" @click="step(-1)">← Prev</button>
                 <button type="button" class="navbtn primary2" :disabled="!playerStep || stepIndex >= playerItem.step_count - 1" @click="step(1)">Next →</button>
                 <span class="spacer"></span>
-                <button type="button" class="ghost" @click="showAll = !showAll">{{ showAll ? "Hide all" : "Show all" }}</button>
+                <button v-feature="'reader-panels-show-all-steps'" type="button" class="ghost" @click="showAll = !showAll">{{ showAll ? "Hide all" : "Show all" }}</button>
               </div>
               <p v-if="playerStep && stepIndex < playerItem.step_count - 1" class="hint">
                 Next: {{ playerItem.steps[stepIndex + 1]?.claim }}
               </p>
             </div>
-            <div v-if="showAll" class="steps-list">
+            <div v-if="showAll" v-feature="'reader-panels-show-all-steps'" class="steps-list">
               <div class="block-head"><span class="micro">All steps</span><span class="count mono">{{ playerItem.step_count }}</span></div>
               <button
                 v-for="item in playerItem.steps"
@@ -1374,7 +1388,7 @@ onBeforeUnmount(() => {
           <div v-else-if="deckError" class="message">{{ deckError }}</div>
           <div v-else-if="!sectionId" class="message">Open a page inside a section</div>
           <div v-else-if="!deckSectionData?.items.length" class="message">No worked examples in this section</div>
-          <div v-else class="deck">
+          <div v-else v-feature="'reader-panels-deck-examples'" class="deck">
             <button
               v-for="item in deckSectionData.items"
               :key="item.id"
@@ -1389,7 +1403,7 @@ onBeforeUnmount(() => {
               <span v-if="item.badge === 'refused'" class="why">Refused: {{ item.reason }}</span>
             </button>
           </div>
-          <div class="build">
+          <div v-feature="'reader-panels-build-book'" class="build">
             <div class="meta">
               <span>
                 Build book ·
@@ -1407,7 +1421,7 @@ onBeforeUnmount(() => {
         <section v-show="tab === 'tutor'" class="panel" role="tabpanel">
           <div class="micro">Prompt mode</div>
           <div v-if="!prompts.length" class="message">Prompt registry unavailable</div>
-          <div v-else class="chips">
+          <div v-else v-feature="'reader-ask-prompt-selection'" class="chips">
             <button
               v-for="item in prompts"
               :key="item.id"
@@ -1423,6 +1437,7 @@ onBeforeUnmount(() => {
           <p class="hint">The prompt shapes explanation. The answer stays engine-verified.</p>
           <pre class="prompt">{{ promptText }}</pre>
           <button
+            v-feature="'reader-panels-tutor-copy'"
             type="button"
             class="primary"
             @click="copy(promptText, 'Prompt + answer copied', 'copy_prompt')"
@@ -1433,7 +1448,7 @@ onBeforeUnmount(() => {
 
         <section v-show="tab === 'progress'" class="panel" role="tabpanel">
           <div class="micro">Session packet</div>
-          <div class="stats">
+          <div v-feature="'reader-panels-progress-stats'" class="stats">
             <div class="stat">
               <b>{{ learnerState?.pages_visited ?? 0 }}</b>
               <span>pages visited</span>
@@ -1451,12 +1466,12 @@ onBeforeUnmount(() => {
               <span>spots · notes</span>
             </div>
           </div>
-          <div class="block-head">
+          <div v-feature="'reader-panels-weak-pages'" class="block-head">
             <span class="micro">Needs another pass</span>
             <span class="count mono">{{ learnerState?.weak_pages.length ?? 0 }}</span>
           </div>
-          <div v-if="!learnerState?.weak_pages.length" class="message">No weak pages yet</div>
-          <div v-else class="chips">
+          <div v-if="!learnerState?.weak_pages.length" v-feature="'reader-panels-weak-pages'" class="message">No weak pages yet</div>
+          <div v-else v-feature="'reader-panels-weak-pages'" class="chips">
             <button
               v-for="item in learnerState.weak_pages"
               :key="item.page"
@@ -1469,6 +1484,7 @@ onBeforeUnmount(() => {
           </div>
           <pre class="prompt">{{ learnerContext?.text ?? "No session events yet — open a page to start the packet." }}</pre>
           <button
+            v-feature="'reader-panels-copy-packet'"
             type="button"
             class="ghost"
             @click="copy(learnerContext?.text ?? '', 'Packet copied', 'copy_prompt')"
@@ -1479,7 +1495,7 @@ onBeforeUnmount(() => {
       </aside>
     </div>
 
-    <div class="toast" :class="{ show: toastText }">{{ toastText }}</div>
+    <div v-feature="'reader-panels-toasts'" class="toast" :class="{ show: toastText }">{{ toastText }}</div>
   </div>
 </template>
 

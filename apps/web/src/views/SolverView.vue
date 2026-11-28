@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import type { CheckResponse, Mode, Problem, SolveResponse } from "contracts";
 import { api } from "../api.ts";
 import { track } from "../session.ts";
+import { enabled } from "../features.ts";
 import AnswerPanel from "../components/AnswerPanel.vue";
 import ProblemLibrary, { type LibraryState } from "../components/ProblemLibrary.vue";
 import DependencyChain from "../components/DependencyChain.vue";
@@ -42,6 +43,7 @@ async function load(): Promise<void> {
 }
 
 async function solve(source: string): Promise<void> {
+  if (!enabled("solver-solve")) return;
   const problem = source.trim();
   if (!problem) return;
   busy.value = true;
@@ -76,6 +78,7 @@ function select(id: string): void {
 }
 
 async function check(): Promise<void> {
+  if (!enabled("solver-check-answer")) return;
   const answer = studentAnswer.value.trim();
   if (!answer || !text.value.trim()) return;
   checking.value = true;
@@ -101,8 +104,10 @@ async function check(): Promise<void> {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+  if (!enabled("workspace-keyboard-shortcuts")) return;
   if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
     event.preventDefault();
+    if (!enabled("solver-ctrl-enter")) return;
     void solve(text.value);
   }
 }
@@ -131,20 +136,21 @@ onMounted(() => {
   <div class="solver">
     <aside class="controls">
       <ProblemLibrary
+        v-feature="'solver-problem-library'"
         :state="libraryState"
         :problems="problems"
         :active-id="activeId"
         @select="select"
         @retry="load"
       />
-      <DependencyChain :problem="active" :problems="problems" @select="select" />
+      <DependencyChain v-feature="'solver-problem-path'" :problem="active" :problems="problems" @select="select" />
     </aside>
 
     <section class="work">
-      <div class="editor">
+      <div v-feature="'solver-editor'" class="editor">
         <div class="head">
           <span class="micro">Problem</span>
-          <span class="mono hint">Ctrl+Enter</span>
+          <span v-feature="'solver-ctrl-enter'" class="mono hint">Ctrl+Enter</span>
         </div>
         <textarea
           v-model="text"
@@ -158,7 +164,7 @@ onMounted(() => {
           @keydown="onKeydown"
         />
         <div class="row">
-          <div class="modes" role="group" aria-label="Mode">
+          <div v-feature="'solver-modes'" class="modes" role="group" aria-label="Mode">
             <button
               v-for="option in MODES"
               :key="option"
@@ -172,12 +178,13 @@ onMounted(() => {
             </button>
           </div>
           <button
+            v-feature="'solver-solve'"
             type="button"
             class="solve"
             :disabled="busy || !text.trim()"
             @click="solve(text)"
           >
-            {{ busy ? "Verifying" : "Solve" }}
+            {{ busy && enabled("solver-busy-state") ? "Verifying" : "Solve" }}
           </button>
         </div>
       </div>
@@ -185,7 +192,7 @@ onMounted(() => {
       <AnswerPanel :busy="busy" :error="error" :result="result" />
     </section>
 
-    <aside class="state">
+    <aside v-feature="'solver-state-rail'" class="state">
       <div class="block">
         <div class="micro">Mode</div>
         <div class="value">{{ mode }}</div>
@@ -200,7 +207,7 @@ onMounted(() => {
           {{ result?.badge ?? "none" }}
         </div>
       </div>
-      <div v-if="active" class="block source">
+      <div v-if="active" v-feature="'solver-provenance'" class="block source">
         <div class="micro">Source</div>
         <div class="value small">{{ active.source.kind }} · {{ active.source.license }}</div>
         <div class="tags">
@@ -208,7 +215,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="block check">
+      <div v-feature="'solver-check-answer'" class="block check">
         <div class="micro">Your answer</div>
         <input
           v-model="studentAnswer"

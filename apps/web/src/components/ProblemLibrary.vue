@@ -16,18 +16,18 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="library">
+  <section v-feature="'solver-problem-library'" class="library">
     <div class="head">
       <span class="micro">Corpus</span>
       <span class="mono count">{{ props.problems.length }}</span>
     </div>
 
-    <div v-if="props.state === 'loading'" class="message">Loading corpus</div>
-    <div v-else-if="props.state === 'error'" class="message">
+    <div v-if="props.state === 'loading'" v-feature="'solver-empty-states'" class="message">Loading corpus</div>
+    <div v-else-if="props.state === 'error'" v-feature="'solver-empty-states'" class="message">
       <span>Corpus unavailable</span>
       <button type="button" class="retry" @click="emit('retry')">Retry</button>
     </div>
-    <div v-else-if="props.state === 'empty'" class="message">No problems yet</div>
+    <div v-else-if="props.state === 'empty'" v-feature="'solver-empty-states'" class="message">No problems yet</div>
     <div v-else class="list">
       <button
         v-for="item in props.problems"

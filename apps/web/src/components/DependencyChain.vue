@@ -14,7 +14,7 @@ function title(id: string): string {
 </script>
 
 <template>
-  <section v-if="props.problem" class="chain">
+  <section v-if="props.problem" v-feature="'solver-problem-path'" class="chain">
     <div class="micro">Problem path</div>
     <div class="row">
       <button

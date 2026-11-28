@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { Problem } from "contracts";
 import { api } from "../api.ts";
+import { enabled } from "../features.ts";
 import { track } from "../session.ts";
 
 const router = useRouter();
@@ -16,9 +17,9 @@ const topics = computed(() =>
 );
 
 const filtered = computed(() => {
-  const needle = query.value.trim().toLowerCase();
+  const needle = enabled("library-text-filter") ? query.value.trim().toLowerCase() : "";
   return problems.value.filter((p) => {
-    if (topic.value && p.topic !== topic.value) return false;
+    if (enabled("library-topic-filter") && topic.value && p.topic !== topic.value) return false;
     if (!needle) return true;
     return (
       p.topic.toLowerCase().includes(needle) ||
@@ -55,6 +56,7 @@ onMounted(() => {
       <section class="block">
         <div class="micro">Filter</div>
         <input
+          v-feature="'library-text-filter'"
           v-model="query"
           class="input mono"
           type="search"
@@ -64,7 +66,7 @@ onMounted(() => {
       </section>
       <section class="block">
         <div class="micro">Topics</div>
-        <div class="list">
+        <div v-feature="'library-topic-filter'" class="list">
           <button
             type="button"
             class="item"
@@ -97,15 +99,16 @@ onMounted(() => {
         <span class="mono count">{{ filtered.length }}</span>
       </div>
 
-      <div v-if="state === 'loading'" class="message">Loading corpus</div>
-      <div v-else-if="state === 'error'" class="message">
+      <div v-feature="'library-corpus-states'" v-if="state === 'loading'" class="message">Loading corpus</div>
+      <div v-feature="'library-corpus-states'" v-else-if="state === 'error'" class="message">
         <span>Corpus unavailable</span>
-        <button type="button" class="retry" @click="load">Retry</button>
+        <button v-feature="'library-corpus-states'" type="button" class="retry" @click="load">Retry</button>
       </div>
-      <div v-else-if="state === 'empty'" class="message">No problems yet</div>
-      <div v-else-if="!filtered.length" class="message">No matches</div>
+      <div v-feature="'library-corpus-states'" v-else-if="state === 'empty'" class="message">No problems yet</div>
+      <div v-feature="'library-corpus-states'" v-else-if="!filtered.length" class="message">No matches</div>
       <div v-else class="table">
         <button
+          v-feature="'library-problem-rows'"
           v-for="item in filtered"
           :key="item.id"
           type="button"
@@ -114,15 +117,15 @@ onMounted(() => {
         >
           <span class="topic">{{ item.topic }}</span>
           <span class="statement mono">{{ item.statement }}</span>
-          <span class="concepts">
+          <span v-feature="'library-concept-tags'" class="concepts">
             <span v-for="concept in item.concepts" :key="concept" class="tag">{{ concept }}</span>
           </span>
-          <span class="source micro">{{ item.source.kind }} · {{ item.source.license }}</span>
+          <span v-feature="'library-source-license'" class="source micro">{{ item.source.kind }} · {{ item.source.license }}</span>
         </button>
       </div>
     </section>
 
-    <aside class="state">
+    <aside v-feature="'library-state-rail'" class="state">
       <div class="block">
         <div class="micro">Shown</div>
         <div class="value mono">{{ filtered.length }}</div>

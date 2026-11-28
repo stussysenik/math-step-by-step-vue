@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { Annotation, LearnerContext, LearnerState } from "contracts";
 import { api } from "../api.ts";
+import { enabled } from "../features.ts";
 import { resetSession, session, track } from "../session.ts";
 
 type LoadState = "loading" | "ready" | "error";
@@ -30,11 +31,11 @@ async function loadAll(): Promise<void> {
   error.value = null;
   try {
     const [nextContext, nextAnnotations] = await Promise.all([
-      api.learnerContext(session.value),
+      enabled("data-learner-state") ? api.learnerContext(session.value) : Promise.resolve(null),
       api.annotations(session.value),
     ]);
     context.value = nextContext;
-    state.value = nextContext.state;
+    state.value = nextContext?.state ?? null;
     annotations.value = nextAnnotations.items;
     load.value = "ready";
   } catch (cause) {
@@ -44,6 +45,8 @@ async function loadAll(): Promise<void> {
 }
 
 async function copy(text: string, label: string): Promise<void> {
+  if (label === "Context" && !enabled("study-copy-context")) return;
+  if (label === "Notes" && !enabled("study-copy-notes")) return;
   try {
     await navigator.clipboard.writeText(text);
     copied.value = label;
@@ -62,9 +65,18 @@ function openPage(page: number | null): void {
   void router.push({ path: "/reader", query: { page: String(page) } });
 }
 
+function review(): void {
+  if (enabled("study-review")) void loadAll();
+}
+
 function onReset(): void {
+  if (!enabled("study-reset-session")) return;
   resetSession();
   void loadAll();
+}
+
+function openNext(): void {
+  if (enabled("study-next-page")) openPage(state.value?.next_page ?? null);
 }
 
 onMounted(() => {
@@ -79,13 +91,14 @@ onMounted(() => {
       <section class="block">
         <div class="micro">Session</div>
         <div class="mono value">{{ session }}</div>
-        <button type="button" class="action primary" @click="loadAll">Review</button>
-        <button type="button" class="action" @click="onReset">Reset session</button>
+        <button v-feature="'study-review'" type="button" class="action primary" @click="review">Review</button>
+        <button v-feature="'study-reset-session'" type="button" class="action" @click="onReset">Reset session</button>
       </section>
 
       <section class="block">
         <div class="micro">Export</div>
         <button
+          v-feature="'study-copy-context'"
           type="button"
           class="action"
           :disabled="!context?.text"
@@ -94,6 +107,7 @@ onMounted(() => {
           {{ copied === "Context" ? "Copied" : "Copy context" }}
         </button>
         <button
+          v-feature="'study-copy-notes'"
           type="button"
           class="action"
           :disabled="!annotations.length"
@@ -126,7 +140,7 @@ onMounted(() => {
           <pre>{{ context?.text }}</pre>
         </article>
 
-        <section class="metrics">
+        <section v-feature="'study-metrics'" class="metrics">
           <div class="metric">
             <span class="micro">Pages</span>
             <span class="mono number">{{ state.pages_visited }}</span>
@@ -155,7 +169,7 @@ onMounted(() => {
           </div>
         </section>
 
-        <section class="group">
+        <section v-feature="'study-weak-pages'" class="group">
           <div class="head">
             <span class="micro">Weak pages</span>
             <span class="mono count">{{ state.weak_pages.length }}</span>
@@ -177,7 +191,7 @@ onMounted(() => {
           </div>
         </section>
 
-        <section class="group">
+        <section v-feature="'study-annotations'" class="group">
           <div class="head">
             <span class="micro">Annotations</span>
             <span class="mono count">{{ annotations.length }}</span>
@@ -202,9 +216,10 @@ onMounted(() => {
           </div>
         </section>
       </template>
+      <div v-else class="message">Learner state off</div>
     </section>
 
-    <aside class="state">
+    <aside v-feature="'study-state-rail'" class="state">
       <div class="block">
         <div class="micro">Subject</div>
         <div class="value">{{ state?.subject ?? "—" }}</div>
@@ -217,10 +232,11 @@ onMounted(() => {
       <div class="block">
         <div class="micro">Next page</div>
         <button
+          v-feature="'study-next-page'"
           type="button"
           class="action"
           :disabled="state?.next_page === null || state?.next_page === undefined"
-          @click="openPage(state?.next_page ?? null)"
+          @click="openNext"
         >
           {{ state?.next_page ?? "—" }}
         </button>

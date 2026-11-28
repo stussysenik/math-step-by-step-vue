@@ -33,6 +33,17 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Live proof: four 1440x900 shots, both themes, in `docs/mocks/2026-11-28-transcript-show-on-page/`; console clean
 - Mobile responsive: 44px coarse-pointer targets, 480px shell/reader compaction, safe-area insets; zero overflow and zero sub-44px targets at 320–1440 in both themes
 
+### Control board — in progress 2026-11-29
+
+Owner directive: every app feature toggleable from one control board beside the theme tool, with real persisted state — no "feels off" toggles.
+Plan, in order; each slice verified before the next:
+
+1. Mock + light/dark/mobile proof — `docs/mocks/2026-11-29-settings/`, 96 modules, 3 locked invariants
+2. `features.ts` — typed flags, validation, localStorage, surface order/visibility, DOM directive
+3. `SettingsPanel.vue` + `App.vue` — filter, grouped switches, nav reorder, close/focus contract
+4. Wire flags into Solver, Reader, Library, Study and the three components
+5. `pnpm verify`, live light/dark screenshots, journal entry, local commit only
+
 ### Reader transcript — proposed 2026-11-28
 
 Owner asked whether the parser or UI bridge was set up to read book content in
@@ -126,3 +137,5 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Mobile 1: `--touch` token + coarse-pointer targets in shell, theme, solver, reader — `pnpm verify` exit 0
 - 2026-11-28 — done — Mobile 2: 480px shell/reader compaction, folio nowrap, safe-area insets — live replay 320–1440, both themes
 - 2026-11-28 — done — Mobile 3: visual proof + console — 320/375 shots light and dark, zero errors/warnings, local commit only
+- 2026-11-29 — done — Control board mock: 96 modules, 3 locked invariants, filter, surface reorder — light/dark/mobile shots, console clean
+- 2026-11-29 — done — Control board: real state, panel, wiring — `pnpm verify` exit 0, live reload/reorder/hide/restore replay, both-theme + mobile proof
