@@ -118,4 +118,4 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Reader transcript 2: pure `buildTranscript` + 8 tests — `web:test` 8/8 against real page-42 lines
 - 2026-11-28 — done — Reader transcript 3: segment, render, notes, equations, copy, honest states — `vue-tsc --noEmit` exit 0
 - 2026-11-28 — done — Reader transcript 4: gate + live proof — `pnpm verify` exit 0, `SOURCE 24 · NOTE 0`, `Copied`, console clean
-- 2026-11-28 — pending — Reader transcript 5: local commit — no push, PR or reviewer reply
+- 2026-11-28 — done — Reader transcript 5: local commits `6bc5806`, `c30f605` — no push, PR or reviewer reply
