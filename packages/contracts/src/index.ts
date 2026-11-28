@@ -153,6 +153,71 @@ export type SearchHit = {
   snippet: string;
 };
 
+export type BookLine = {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+
+export type BookLines = {
+  page: number;
+  width: number;
+  height: number;
+  lines: BookLine[];
+  available: boolean;
+};
+
+export type LocatedHit = {
+  page: number;
+  section: string | null;
+  snippet: string;
+  line: BookLine | null;
+};
+
+export type LocateResponse = {
+  kind: "page" | "section" | "equation" | "figure" | "text";
+  target: string;
+  hits: LocatedHit[];
+};
+
+export type DeckCoverage = {
+  id: string;
+  title: string;
+  start: number;
+  end: number;
+  total: number;
+  verified: number;
+  refused: number;
+  pending: number;
+};
+
+export type DeckItem = {
+  id: string;
+  page: number;
+  label: string;
+  statement: string;
+  answer: string | null;
+  steps: Step[];
+  step_count: number;
+  badge: Badge;
+  reason: string | null;
+};
+
+export type DeckSection = {
+  id: string;
+  title: string;
+  items: DeckItem[];
+};
+
+export type DeckBuild = {
+  queued: number;
+  done: number;
+  total: number;
+};
+
 export type Prompt = {
   id: string;
   name: string;

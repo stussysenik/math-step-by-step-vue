@@ -185,3 +185,25 @@ Two decisions recorded: the line map is forged into `lines/NNNN.json` at
 import, and the deck is built lazily per section plus a manual `Build book`.
 Open question: deck scope — explicit worked examples only (recommended) or
 every end-of-section exercise. No production code until the owner answers.
+
+## 2026-11-28 — ask, locate, decks: engine slices
+
+Owner approved the proposal with "build those". Engine slices 1 and 2 landed
+locally; deck scope settled on explicit `EXAMPLE n` blocks, which ships sooner
+and keeps coverage honest.
+
+- `textmap`: `bookforge.build_lines` writes `lines/NNNN.json` with normalized
+  boxes; `books.forge` calls it; `GET /book/page/{n}/lines` answers
+  `available: false` for older books, never a misaligned map. Demo book
+  re-forged: 1,283 maps in 6.3s, page images untouched.
+- `locator`: `src/locator.py` resolves `p N`, `§N.N`, `(N)`, `fig N.N` and full
+  text with regex plus the existing search. Every hit carries page, section
+  and the exact line when a map exists.
+- `stepdeck`: `src/deck.py` scans `EXAMPLE n` blocks with a `Solution`, bounds
+  candidates to lines inside that example, caches `steps.json`, and serves
+  coverage, section and build routes. A first test caught example 7 borrowing
+  example 6's equation from the same page; candidates are now range-bound.
+  Unparseable examples are stored as refusals with reasons.
+- Engine suite green at 69 passed; web slice and full gate still pending.
+
+No push, PR or reviewer reply — publishing stays owner-gated.

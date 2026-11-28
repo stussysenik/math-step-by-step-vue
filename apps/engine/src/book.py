@@ -7,6 +7,7 @@ book answers 503 with a reason, never a blank page.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -74,6 +75,18 @@ def page(number: int, book_id: str | None = None) -> dict:
         "section_id": section["id"] if section else None,
         "section_number": found.group(1) if found else None,
     }
+
+
+def line_map(number: int, book_id: str | None = None) -> dict:
+    """Per-line text and boxes; an old book answers available=false, not a lie."""
+    book = load_book(book_id)
+    if number < 1 or number > book["page_count"]:
+        raise HTTPException(status_code=404, detail="page out of range")
+    path = book_dir(book_id) / "lines" / f"{number:04d}.json"
+    if not path.is_file():
+        return {"page": number, "width": 0, "height": 0, "lines": [], "available": False}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {**data, "available": True}
 
 
 def page_image(number: int, book_id: str | None = None) -> FileResponse:

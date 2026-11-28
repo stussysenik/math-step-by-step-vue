@@ -153,6 +153,7 @@ def forge(data: bytes, name: str, dpi: int = 150) -> dict:
             json.dumps(index, ensure_ascii=False), encoding="utf-8"
         )
         rendered = bookforge.render_pages(doc, target, dpi, 1, doc.page_count)
+        bookforge.build_lines(doc, target)
     finally:
         temp_path.unlink(missing_ok=True)
 

@@ -61,3 +61,5 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Reader 4: Study/Tutor/Progress, solver, prompts, session packet — live solve `x^2 - 4 = 0` → `-2, 2`, 4 verified steps
 - 2026-11-28 — done — Reader 5: gate + book-route replay + light/dark/study-answer screenshots — `pnpm verify` exit 0, routes 200, 1440x900 proof
 - 2026-11-28 — done — Reader 6: console cleanup + local commit — favicon, named fields; console has only Vite debug
+- 2026-11-28 — done — Ask 1: textmap line forge + lines route — `uv run pytest -q` 69 passed
+- 2026-11-28 — done — Ask 2: locator + lazy step deck engine routes — `uv run pytest -q` 69 passed
