@@ -3,33 +3,61 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import type {
   Annotation,
+  Badge,
+  BookLine,
+  BookLines,
   BookListItem,
   BookMeta,
   BookPage,
+  DeckBuild,
+  DeckCoverage,
+  DeckItem,
+  DeckSection,
   LearnerContext,
   LearnerState,
+  LocatedHit,
+  LocateResponse,
   Problem,
   Prompt,
-  SearchHit,
   SolveResponse,
+  Step,
 } from "contracts";
 import { api } from "../api.ts";
 import { flushEvents, session, theme, track } from "../session.ts";
 
 type ShelfState = "loading" | "empty" | "content" | "error";
-type Tab = "study" | "tutor" | "progress";
-type StudyMode = "read" | "study" | "drill";
+type Tab = "study" | "steps" | "deck" | "tutor" | "progress";
+type StudyMode = "point" | "read" | "study" | "drill";
+type AskIntent = "solve" | "explain" | "note";
 type Kind = "equation" | "diff" | "integrate" | "ode";
+type Point = { x: number; y: number };
+type Cell = "v" | "r" | "";
+type PlayerItem = {
+  label: string;
+  statement: string;
+  steps: Step[];
+  step_count: number;
+  badge: Badge;
+  reason: string | null | undefined;
+};
 
 const studyModes: { id: StudyMode; label: string }[] = [
+  { id: "point", label: "Point" },
   { id: "read", label: "Read" },
   { id: "study", label: "Study" },
   { id: "drill", label: "Drill" },
 ];
 const tabs: { id: Tab; label: string }[] = [
   { id: "study", label: "Study" },
+  { id: "steps", label: "Steps" },
+  { id: "deck", label: "Deck" },
   { id: "tutor", label: "Tutor" },
   { id: "progress", label: "Progress" },
+];
+const askIntents: { id: AskIntent; label: string }[] = [
+  { id: "solve", label: "Solve" },
+  { id: "explain", label: "Explain" },
+  { id: "note", label: "Note" },
 ];
 const kinds: Kind[] = ["equation", "diff", "integrate", "ode"];
 const solveModes = ["clearest", "fastest"] as const;
@@ -50,14 +78,40 @@ const error = ref<string | null>(null);
 const importing = ref(false);
 
 const query = ref("");
-const hits = ref<SearchHit[]>([]);
-const searching = ref(false);
+const hits = ref<LocatedHit[]>([]);
+const located = ref<LocateResponse | null>(null);
+const locating = ref(false);
 const searchRefCount = ref(0);
 const didSearch = ref(false);
 
-const study = ref<StudyMode>("read");
+const study = ref<StudyMode>("point");
 const tab = ref<Tab>("study");
 const zoom = ref(1);
+
+const lineMap = ref<BookLines | null>(null);
+const selectedLines = ref<BookLine[]>([]);
+const dragging = ref(false);
+const dragStart = ref<Point>({ x: 0, y: 0 });
+const ringLineId = ref<string | null>(null);
+let ringTimer: number | undefined;
+
+const composerOpen = ref(false);
+const askQuestion = ref("");
+const askIntent = ref<AskIntent>("solve");
+const explainHits = ref<LocatedHit[]>([]);
+const explainRefusal = ref<string | null>(null);
+
+const playerItem = ref<PlayerItem | null>(null);
+const stepIndex = ref(0);
+const showAll = ref(false);
+
+const coverage = ref<DeckCoverage[]>([]);
+const coverageLoading = ref(false);
+const deckSectionData = ref<DeckSection | null>(null);
+const deckLoading = ref(false);
+const deckError = ref<string | null>(null);
+const building = ref(false);
+const buildResult = ref<DeckBuild | null>(null);
 
 const sectionProblems = ref<Problem[]>([]);
 const annotations = ref<Annotation[]>([]);
@@ -86,8 +140,12 @@ const activeSpot = computed(
   () => annotations.value.find((spot) => spot.id === activeSpotId.value) ?? null,
 );
 const sectionNumber = computed(() => pageData.value?.section_number ?? null);
+const sectionId = computed(() => pageData.value?.section_id ?? null);
 const activePrompt = computed(
   () => prompts.value.find((item) => item.id === promptId.value) ?? prompts.value[0] ?? null,
+);
+const selectedQuote = computed(() =>
+  selectedLines.value.map((line) => line.text.trim()).filter(Boolean).join(" ").trim(),
 );
 const stepsText = computed(() =>
   answer.value
@@ -110,6 +168,34 @@ const notesText = computed(() =>
     .filter((line) => line.length > 6)
     .join("\n"),
 );
+const coverageById = computed<Record<string, DeckCoverage | undefined>>(() =>
+  Object.fromEntries(coverage.value.map((row) => [row.id, row])),
+);
+const playerSteps = computed(() => playerItem.value?.steps ?? []);
+const playerStep = computed(() => playerSteps.value[stepIndex.value] ?? null);
+const buildPct = computed(() => {
+  if (buildResult.value?.total) {
+    return Math.round((buildResult.value.done / buildResult.value.total) * 100);
+  }
+  if (!coverage.value.length) return 0;
+  const done = coverage.value.filter((row) => row.verified + row.refused > 0).length;
+  return Math.round((done / coverage.value.length) * 100);
+});
+
+function meterCells(row: DeckCoverage | undefined): Cell[] {
+  if (!row) return [];
+  const count = Math.min(Math.max(row.total, 1), 12);
+  const verified = Math.min(row.verified, count);
+  const refused = Math.min(row.refused, count - verified);
+  return Array.from({ length: count }, (_, index) =>
+    index < verified ? "v" : index < verified + refused ? "r" : "",
+  );
+}
+
+function coverageText(id: string): string {
+  const row = coverageById.value[id];
+  return row ? `${row.verified + row.refused}/${row.total}` : "—";
+}
 
 function toast(message: string): void {
   toastText.value = message;
@@ -170,73 +256,9 @@ async function loadMeta(): Promise<void> {
     meta.value = await api.bookMeta(bookId.value);
     page.value = Math.min(Math.max(page.value, 1), meta.value.page_count);
     await loadPage();
+    await loadCoverage();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "Book unavailable";
-  }
-}
-
-async function loadPage(): Promise<void> {
-  if (!bookId.value) return;
-  error.value = null;
-  imageFailed.value = false;
-  pageLoading.value = true;
-  try {
-    pageData.value = await api.bookPage(page.value, bookId.value);
-    track({
-      verb: "page_view",
-      page: page.value,
-      section: pageData.value.section ?? undefined,
-      object: bookId.value,
-    });
-    await refreshLearner();
-  } catch (cause) {
-    pageData.value = null;
-    error.value = cause instanceof Error ? cause.message : "Page unavailable";
-  } finally {
-    pageLoading.value = false;
-  }
-}
-
-async function go(delta: number): Promise<void> {
-  if (!meta.value) return;
-  jump(page.value + delta);
-}
-
-function jump(target: number): void {
-  if (!meta.value) return;
-  const next = Math.min(Math.max(Math.round(target) || 1, 1), meta.value.page_count);
-  if (next === page.value) return;
-  page.value = next;
-  void loadPage();
-}
-
-function onPageInput(event: Event): void {
-  jump(Number((event.target as HTMLInputElement).value));
-}
-
-async function search(): Promise<void> {
-  didSearch.value = true;
-  if (query.value.trim().length < 2) {
-    hits.value = [];
-    searchRefCount.value = 0;
-    return;
-  }
-  searching.value = true;
-  try {
-    const result = await api.bookSearch(query.value, bookId.value ?? undefined);
-    hits.value = result.items;
-    searchRefCount.value = result.items.length;
-    track({
-      verb: "search",
-      page: page.value,
-      payload: { query: query.value, hits: result.items.length },
-    });
-    await flushEvents();
-  } catch {
-    hits.value = [];
-    searchRefCount.value = 0;
-  } finally {
-    searching.value = false;
   }
 }
 
@@ -247,9 +269,11 @@ async function importPdf(event: Event): Promise<void> {
   importing.value = true;
   error.value = null;
   try {
-    await api.importBook(file);
-    page.value = 1;
+    const imported = await api.importBook(file);
     await loadBooks();
+    bookId.value = imported.id;
+    page.value = 1;
+    await loadMeta();
     toast("Book imported");
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "Import failed";
@@ -259,29 +283,139 @@ async function importPdf(event: Event): Promise<void> {
   }
 }
 
-function setZoom(value: number): void {
-  zoom.value = Math.min(2, Math.max(0.5, Math.round(value * 4) / 4));
+async function loadPage(): Promise<void> {
+  if (!bookId.value) return;
+  error.value = null;
+  imageFailed.value = false;
+  pageLoading.value = true;
+  selectedLines.value = [];
+  composerOpen.value = false;
+  ringLineId.value = null;
+  try {
+    pageData.value = await api.bookPage(page.value, bookId.value);
+    lineMap.value = await api.bookLines(page.value, bookId.value).catch(() => null);
+    track({
+      verb: "page_view",
+      page: page.value,
+      section: pageData.value.section ?? undefined,
+      object: bookId.value,
+    });
+    await refreshLearner();
+  } catch (cause) {
+    pageData.value = null;
+    lineMap.value = null;
+    error.value = cause instanceof Error ? cause.message : "Page unavailable";
+  } finally {
+    pageLoading.value = false;
+  }
 }
 
-function setStudy(value: StudyMode): void {
-  study.value = value;
-  track({ verb: "mode", page: page.value, payload: { study: value } });
+async function loadCoverage(): Promise<void> {
+  if (!bookId.value) return;
+  coverageLoading.value = true;
+  try {
+    coverage.value = (await api.deckCoverage(bookId.value)).sections;
+  } catch {
+    coverage.value = [];
+  } finally {
+    coverageLoading.value = false;
+  }
 }
 
-function trackSpot(event: EventItemLike, id: string): void {
-  track({ ...event, object: id });
+async function go(delta: number): Promise<void> {
+  if (!meta.value) return;
+  await jump(page.value + delta);
 }
 
-type EventItemLike = Parameters<typeof track>[0];
+async function jump(target: number): Promise<void> {
+  if (!meta.value) return;
+  const next = Math.min(Math.max(Math.round(target) || 1, 1), meta.value.page_count);
+  if (next === page.value) return;
+  page.value = next;
+  await loadPage();
+}
+
+function onPageInput(event: Event): void {
+  void jump(Number((event.target as HTMLInputElement).value));
+}
+
+function pointAt(event: MouseEvent): Point | null {
+  const box = frame.value?.getBoundingClientRect();
+  if (!box || !box.width || !box.height) return null;
+  return {
+    x: (event.clientX - box.left) / box.width,
+    y: (event.clientY - box.top) / box.height,
+  };
+}
+
+function inDrag(line: BookLine, start: Point, end: Point): boolean {
+  const left = Math.min(start.x, end.x);
+  const right = Math.max(start.x, end.x);
+  const top = Math.min(start.y, end.y);
+  const bottom = Math.max(start.y, end.y);
+  return line.x <= right && line.x + line.w >= left && line.y <= bottom && line.y + line.h >= top;
+}
+
+function stopDrag(): void {
+  dragging.value = false;
+  window.removeEventListener("mousemove", onDragMove);
+  window.removeEventListener("mouseup", onDragEnd);
+}
+
+function startDrag(event: MouseEvent): void {
+  if (study.value !== "point" || !lineMap.value?.available) return;
+  if ((event.target as HTMLElement).closest(".pin")) return;
+  const start = pointAt(event);
+  if (!start) return;
+  event.preventDefault();
+  dragStart.value = start;
+  dragging.value = true;
+  selectedLines.value = lineMap.value.lines.filter((line) => inDrag(line, start, start));
+  window.addEventListener("mousemove", onDragMove);
+  window.addEventListener("mouseup", onDragEnd);
+}
+
+function onDragMove(event: MouseEvent): void {
+  if (!dragging.value || !lineMap.value) return;
+  const now = pointAt(event);
+  if (!now) return;
+  selectedLines.value = lineMap.value.lines.filter((line) => inDrag(line, dragStart.value, now));
+}
+
+function onDragEnd(event: MouseEvent): void {
+  const selected = selectedLines.value.slice();
+  stopDrag();
+  if (selected.length > 1) {
+    composerOpen.value = true;
+    askQuestion.value = "";
+    askIntent.value = "solve";
+    return;
+  }
+  if (selected.length === 1) {
+    const line = selected[0]!;
+    void pinAt(line.x + line.w / 2, line.y + line.h / 2, line.text.trim());
+    return;
+  }
+  const point = pointAt(event);
+  if (point) void pinAt(point.x, point.y);
+}
+
+function flashRing(lineId: string): void {
+  ringLineId.value = lineId;
+  if (ringTimer !== undefined) clearTimeout(ringTimer);
+  ringTimer = window.setTimeout(() => (ringLineId.value = null), 2000);
+}
 
 async function pinSpot(event: MouseEvent): Promise<void> {
   if (study.value !== "study") return;
   if ((event.target as HTMLElement).closest(".pin")) return;
-  const box = frame.value?.getBoundingClientRect();
-  if (!box || !box.width || !box.height) return;
+  const point = pointAt(event);
+  if (!point) return;
+  await pinAt(point.x, point.y);
+}
+
+async function pinAt(x: number, y: number, text?: string): Promise<void> {
   const id = `spot-${Date.now().toString(36)}`;
-  const x = (event.clientX - box.left) / box.width;
-  const y = (event.clientY - box.top) / box.height;
   trackSpot(
     {
       verb: "spot_create",
@@ -294,6 +428,7 @@ async function pinSpot(event: MouseEvent): Promise<void> {
         book: bookId.value,
         kind: kind.value,
         createdAt: Date.now(),
+        ...(text ? { note: text } : {}),
       },
     },
     id,
@@ -302,6 +437,187 @@ async function pinSpot(event: MouseEvent): Promise<void> {
   selectSpot(id);
   toast("Spot pinned");
 }
+
+async function search(shift = false): Promise<void> {
+  didSearch.value = true;
+  const value = query.value.trim();
+  if (value.length < 2) {
+    hits.value = [];
+    located.value = null;
+    searchRefCount.value = 0;
+    return;
+  }
+  locating.value = true;
+  try {
+    const result = await api.locate(value, bookId.value ?? undefined);
+    located.value = result;
+    hits.value = result.hits;
+    searchRefCount.value = result.hits.length;
+    track({
+      verb: "search",
+      page: page.value,
+      payload: { query: value, kind: result.kind, hits: result.hits.length },
+    });
+    await flushEvents();
+    const first = result.hits[0];
+    if (!first) return;
+    if (first.page !== page.value) await jump(first.page);
+    if (!first.line) return;
+    flashRing(first.line.id);
+    if (shift) {
+      selectedLines.value = [first.line];
+      composerOpen.value = true;
+      askQuestion.value = "";
+      askIntent.value = "solve";
+    }
+  } catch {
+    hits.value = [];
+    located.value = null;
+    searchRefCount.value = 0;
+  } finally {
+    locating.value = false;
+  }
+}
+
+function onSearchKey(event: KeyboardEvent): void {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  void search(event.shiftKey);
+}
+
+function closeComposer(): void {
+  composerOpen.value = false;
+  selectedLines.value = [];
+}
+
+async function askWith(intent: AskIntent): Promise<void> {
+  const quote = selectedQuote.value;
+  if (!quote) return;
+  askIntent.value = intent;
+  const question = askQuestion.value.trim();
+  if (intent === "solve") {
+    problemText.value = question || quote;
+    answer.value = null;
+    solveError.value = null;
+    const solved = await solve();
+    if (solved) {
+      openPlayer({
+        label: "Selection",
+        statement: problemText.value,
+        steps: solved.steps,
+        step_count: solved.step_count,
+        badge: solved.badge,
+        reason: solved.reason,
+      });
+    }
+    closeComposer();
+    return;
+  }
+  if (intent === "explain") {
+    locating.value = true;
+    explainHits.value = [];
+    explainRefusal.value = null;
+    try {
+      const result = await api.locate(question || quote, bookId.value ?? undefined);
+      explainHits.value = result.hits;
+      explainRefusal.value = result.hits.length
+        ? null
+        : `Nothing located for “${question || quote}”`;
+    } catch {
+      explainRefusal.value = "Locator unavailable";
+    } finally {
+      locating.value = false;
+      closeComposer();
+      tab.value = "study";
+    }
+    return;
+  }
+  const line = selectedLines.value[selectedLines.value.length - 1];
+  if (line) await pinAt(line.x + line.w / 2, line.y + line.h / 2, quote);
+  closeComposer();
+  tab.value = "study";
+}
+
+function openPlayer(item: PlayerItem): void {
+  playerItem.value = item;
+  stepIndex.value = 0;
+  showAll.value = false;
+  tab.value = "steps";
+}
+
+function step(delta: number): void {
+  if (!playerItem.value) return;
+  stepIndex.value = Math.min(
+    Math.max(stepIndex.value + delta, 0),
+    Math.max(playerItem.value.steps.length - 1, 0),
+  );
+}
+
+function onPlayerKey(event: KeyboardEvent): void {
+  if (event.key === "ArrowLeft") {
+    event.stopPropagation();
+    step(-1);
+  } else if (event.key === "ArrowRight") {
+    event.stopPropagation();
+    step(1);
+  } else if (event.key === "Escape") {
+    event.stopPropagation();
+    showAll.value = false;
+  }
+}
+
+function openDeckItem(item: DeckItem): void {
+  openPlayer({
+    label: item.label,
+    statement: item.statement,
+    steps: item.steps,
+    step_count: item.step_count,
+    badge: item.badge,
+    reason: item.reason,
+  });
+}
+
+async function buildBook(): Promise<void> {
+  if (!bookId.value || building.value) return;
+  building.value = true;
+  buildResult.value = null;
+  track({ verb: "mode", page: page.value, payload: { build: "book" } });
+  try {
+    buildResult.value = await api.deckBuild(bookId.value);
+    await loadCoverage();
+    if (sectionId.value) {
+      deckSectionData.value = await api
+        .deckSection(sectionId.value, bookId.value)
+        .catch(() => null);
+    }
+    toast(`Deck built · ${buildResult.value.done}/${buildResult.value.total}`);
+  } catch {
+    toast("Build failed");
+  } finally {
+    building.value = false;
+  }
+}
+
+function openBook(id: string): void {
+  page.value = 1;
+  bookId.value = id;
+}
+
+function setZoom(value: number): void {
+  zoom.value = Math.min(2, Math.max(0.5, Math.round(value * 4) / 4));
+}
+
+function setStudy(value: StudyMode): void {
+  stopDrag();
+  study.value = value;
+  track({ verb: "mode", page: page.value, payload: { study: value } });
+}
+
+function trackSpot(event: EventItemLike, id: string): void {
+  track({ ...event, object: id });
+}
+
+type EventItemLike = Parameters<typeof track>[0];
 
 function selectSpot(id: string): void {
   activeSpotId.value = id;
@@ -347,9 +663,9 @@ async function deleteSpot(): Promise<void> {
   toast("Spot deleted");
 }
 
-async function solve(): Promise<void> {
+async function solve(): Promise<SolveResponse | null> {
   const problem = problemText.value.trim();
-  if (!problem) return;
+  if (!problem) return null;
   solving.value = true;
   solveError.value = null;
   answer.value = null;
@@ -380,8 +696,10 @@ async function solve(): Promise<void> {
     track({ verb: "reveal", ...common, payload: { spot: id } });
     await refreshLearner();
     toast(result.badge === "verified" ? `Verified · ${result.step_count} steps` : "Refused");
+    return result;
   } catch (cause) {
     solveError.value = cause instanceof Error ? cause.message : "Solver unavailable";
+    return null;
   } finally {
     solving.value = false;
   }
@@ -411,6 +729,19 @@ function useProblem(problem: Problem): void {
 function onKeydown(event: KeyboardEvent): void {
   const target = event.target as HTMLElement;
   const typing = target.tagName === "INPUT" || target.tagName === "TEXTAREA";
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    searchRef.value?.focus();
+    return;
+  }
+  if (composerOpen.value && !typing) {
+    const key = event.key.toLowerCase();
+    if (key === "s") void askWith("solve");
+    else if (key === "e") void askWith("explain");
+    else if (key === "n") void askWith("note");
+    else if (event.key === "Escape") closeComposer();
+    return;
+  }
   if (event.key === "/" && !typing) {
     event.preventDefault();
     searchRef.value?.focus();
@@ -427,8 +758,21 @@ watch(sectionNumber, async (value) => {
   sectionProblems.value = value ? await api.problems(value).catch(() => []) : [];
 });
 
+watch([tab, sectionId], async ([active, id]) => {
+  deckSectionData.value = null;
+  deckError.value = null;
+  if (active !== "deck" || !id || !bookId.value) return;
+  deckLoading.value = true;
+  try {
+    deckSectionData.value = await api.deckSection(id, bookId.value);
+  } catch {
+    deckError.value = "Deck unavailable — build this section";
+  } finally {
+    deckLoading.value = false;
+  }
+});
+
 watch(bookId, () => {
-  page.value = 1;
   hits.value = [];
   answer.value = null;
   void loadMeta();
@@ -445,6 +789,8 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
+  stopDrag();
+  if (ringTimer !== undefined) clearTimeout(ringTimer);
   if (toastTimer !== undefined) clearTimeout(toastTimer);
 });
 </script>
@@ -455,17 +801,18 @@ onBeforeUnmount(() => {
       <div class="brand">math<span>·</span>step</div>
       <div class="book-title">{{ meta?.title ?? "Reader" }}</div>
       <span class="badge">{{ meta ? "Demo" : "—" }}</span>
-      <label class="search">
+      <label class="locate" title="Locate anything">
+        <span class="icon mono">⌘K</span>
         <input
           ref="searchRef"
           v-model="query"
           name="book-search"
           type="search"
-          placeholder="Search pages"
-          aria-label="Search book"
-          @keydown.enter="search"
+          placeholder="§1.3 · p 41 · eq (7)"
+          aria-label="Locate book"
+          @keydown="onSearchKey"
         />
-        <kbd>/</kbd>
+        <span v-if="located?.hits.length" class="resolved mono">p {{ located.hits[0]?.page }}</span>
       </label>
       <div class="segment" role="group" aria-label="Study mode">
         <button
@@ -534,7 +881,7 @@ onBeforeUnmount(() => {
                   v-if="book.id !== bookId"
                   type="button"
                   class="ghost"
-                  @click="bookId = book.id"
+                  @click="openBook(book.id)"
                 >
                   Open
                 </button>
@@ -550,7 +897,7 @@ onBeforeUnmount(() => {
         <section class="block">
           <div class="block-head">
             <span class="micro">Contents</span>
-            <span class="count mono">{{ meta?.toc.length ?? 0 }}</span>
+            <span class="count mono">{{ coverageLoading ? "…" : meta?.toc.length ?? 0 }}</span>
           </div>
           <div v-if="!meta" class="message">Contents unavailable</div>
           <nav v-else class="toc">
@@ -563,30 +910,39 @@ onBeforeUnmount(() => {
               @click="jump(entry.start); track({ verb: 'toc_jump', page: entry.start, section: entry.title, object: bookId ?? undefined })"
             >
               <span class="t">{{ entry.title }}</span>
-              <span class="p mono">{{ entry.start }}</span>
+              <span class="sub">
+                <span
+                  v-if="coverageById[entry.id]"
+                  class="meter"
+                  :aria-label="`${coverageText(entry.id)} examples resolved`"
+                >
+                  <i v-for="(cell, index) in meterCells(coverageById[entry.id])" :key="index" :class="cell"></i>
+                </span>
+                <span class="p mono">{{ coverageText(entry.id) }}</span>
+              </span>
             </button>
           </nav>
         </section>
 
         <section class="block">
           <div class="block-head">
-            <span class="micro">Find</span>
+            <span class="micro">Find · {{ located?.kind ?? "text" }}</span>
             <span class="count mono">{{ searchRefCount }}</span>
           </div>
-          <div v-if="!didSearch" class="message">Enter a term and press Return</div>
-          <div v-else-if="searching" class="message">Searching</div>
+          <div v-if="!didSearch" class="message">Enter a reference and press Return</div>
+          <div v-else-if="locating" class="message">Locating</div>
           <div v-else-if="!hits.length" class="message">No matches</div>
           <div v-else class="results">
             <button
-              v-for="hit in hits"
-              :key="hit.page"
+              v-for="(hit, index) in hits"
+              :key="`${hit.page}-${index}`"
               type="button"
               class="hit"
-              @click="jump(hit.page)"
+              @click="jump(hit.page); hit.line && flashRing(hit.line.id)"
             >
               <span class="micro mono">p{{ hit.page }} · {{ hit.section ?? "—" }}</span>
               <span class="snip">
-                <template v-for="(part, index) in snippetParts(hit.snippet)" :key="index">
+                <template v-for="(part, partIndex) in snippetParts(hit.snippet)" :key="partIndex">
                   <mark v-if="part.hit">{{ part.text }}</mark>
                   <template v-else>{{ part.text }}</template>
                 </template>
@@ -634,10 +990,69 @@ onBeforeUnmount(() => {
                 {{ index + 1 }}
               </button>
             </div>
+            <div
+              v-if="lineMap?.available"
+              class="line-layer"
+              :class="{ armed: study === 'point' }"
+              @mousedown="startDrag"
+            >
+              <div
+                v-for="line in lineMap.lines"
+                :key="line.id"
+                class="line-box"
+                :class="{
+                  selected: selectedLines.some((item) => item.id === line.id),
+                  ring: ringLineId === line.id,
+                }"
+                :style="{
+                  left: `${line.x * 100}%`,
+                  top: `${line.y * 100}%`,
+                  width: `${line.w * 100}%`,
+                  height: `${line.h * 100}%`,
+                }"
+                :title="line.text"
+              ></div>
+            </div>
+          </div>
+          <div v-if="composerOpen" class="askbar">
+            <div class="row1">
+              <span class="micro">Ask about {{ selectedLines.length }} line{{ selectedLines.length === 1 ? "" : "s" }}</span>
+              <span class="quote mono">{{ selectedQuote }}</span>
+              <button type="button" class="ghost" aria-label="Dismiss composer" @click="closeComposer">×</button>
+            </div>
+            <div class="row2">
+              <label class="askline">
+                <input
+                  v-model="askQuestion"
+                  name="ask"
+                  aria-label="Question"
+                  placeholder="Question or expression"
+                  @keydown.enter.prevent="askWith(askIntent)"
+                  @keydown.esc="closeComposer"
+                />
+              </label>
+              <button
+                v-for="intent in askIntents"
+                :key="intent.id"
+                type="button"
+                class="chip"
+                :class="{ active: askIntent === intent.id }"
+                @click="askIntent = intent.id"
+              >
+                {{ intent.label }}
+              </button>
+              <button type="button" class="primary" :disabled="locating" @click="askWith(askIntent)">Ask ↵</button>
+            </div>
           </div>
         </div>
         <div class="stage-foot">
-          <span>Click the page in Study mode to pin a spot</span>
+          <span>
+            {{
+              lineMap?.available
+                ? "Drag across a line to ask · ⌘K to locate · ←/→ to step"
+                : "Import the PDF again to enable pointing"
+            }}
+          </span>
           <span class="mono">local forge · 150 dpi</span>
         </div>
       </main>
@@ -658,6 +1073,22 @@ onBeforeUnmount(() => {
         </div>
 
         <section v-show="tab === 'study'" class="panel" role="tabpanel">
+          <div v-if="explainHits.length || explainRefusal" class="answer-card">
+            <div class="head">
+              <span class="label">Located · {{ pageData?.section ?? "Book" }}</span>
+              <span class="src mono">p {{ page }}</span>
+            </div>
+            <div v-if="explainRefusal" class="a">{{ explainRefusal }}</div>
+            <div v-else v-for="(hit, index) in explainHits" :key="index" class="a">
+              <button type="button" class="ghost" @click="jump(hit.page); hit.line && flashRing(hit.line.id)">p {{ hit.page }}</button>
+              — {{ hit.snippet }}
+            </div>
+            <div class="acts">
+              <button type="button" class="chip" @click="tab = 'steps'">Steps</button>
+              <button type="button" class="ghost" @click="explainHits = []; explainRefusal = null">Dismiss</button>
+            </div>
+          </div>
+
           <div class="block-head">
             <span class="micro">Section problems</span>
             <span class="count mono">{{ sectionProblems.length }}</span>
@@ -727,14 +1158,22 @@ onBeforeUnmount(() => {
               <strong>{{ answer.answer ?? answer.reason ?? "No answer" }}</strong>
               <span class="micro mono">{{ answer.step_count }} steps · {{ answer.badge }}</span>
             </div>
-            <div v-for="step in answer.steps" :key="step.index" class="step">
-              <span class="n mono">{{ step.index }}</span>
-              <span>{{ step.claim }} — {{ step.check }}</span>
+            <div v-for="stepItem in answer.steps" :key="stepItem.index" class="step">
+              <span class="n mono">{{ stepItem.index }}</span>
+              <span>{{ stepItem.claim }} — {{ stepItem.check }}</span>
             </div>
             <p v-if="answer.badge === 'refused'" class="hint">{{ answer.reason }}</p>
+            <button
+              v-if="answer.steps.length"
+              type="button"
+              class="ghost"
+              @click="openPlayer({ label: 'Verified answer', statement: problemText, steps: answer!.steps, step_count: answer!.step_count, badge: answer!.badge, reason: answer!.reason })"
+            >
+              Walk through →
+            </button>
           </div>
           <p v-else class="hint">
-            A full verified answer appears here. Click the page in Study mode to pin a problem or a note.
+            A full verified answer appears here. Drag a line on the page to ask, or pin a problem in Study mode.
           </p>
 
           <div class="spot-list">
@@ -758,6 +1197,96 @@ onBeforeUnmount(() => {
               <span class="dot">{{ index + 1 }}</span>
               <span class="txt">{{ spot.problem || spot.note || "Empty spot" }}</span>
               <span class="micro mono">p{{ spot.page }}</span>
+            </button>
+          </div>
+        </section>
+
+        <section v-show="tab === 'steps'" class="panel" role="tabpanel">
+          <div v-if="!playerItem" class="message">Solve or open a deck item to walk its steps</div>
+          <template v-else>
+            <div class="player" tabindex="0" @keydown="onPlayerKey">
+              <div class="head">
+                <span class="label">{{ playerItem.label }} · {{ playerItem.badge }}</span>
+                <span class="count">{{ Math.min(stepIndex + 1, playerItem.step_count) }} <small>/ {{ playerItem.step_count }}</small></span>
+              </div>
+              <div class="title">{{ playerItem.statement }}</div>
+              <template v-if="playerItem.badge === 'refused'">
+                <div class="claim">Refused</div>
+                <div class="check">{{ playerItem.reason ?? "No verified steps" }}</div>
+              </template>
+              <template v-else-if="playerStep">
+                <div class="claim">{{ playerStep.claim }}</div>
+                <div class="check">{{ playerStep.check }} <span class="tool mono">{{ playerStep.tool }}</span></div>
+              </template>
+              <div class="dots">
+                <i
+                  v-for="number in playerItem.step_count"
+                  :key="number"
+                  :class="number - 1 < stepIndex ? 'done' : number - 1 === stepIndex ? 'now' : ''"
+                ></i>
+              </div>
+              <div class="row">
+                <button type="button" class="navbtn" :disabled="stepIndex === 0" @click="step(-1)">← Prev</button>
+                <button type="button" class="navbtn primary2" :disabled="!playerStep || stepIndex >= playerItem.step_count - 1" @click="step(1)">Next →</button>
+                <span class="spacer"></span>
+                <button type="button" class="ghost" @click="showAll = !showAll">{{ showAll ? "Hide all" : "Show all" }}</button>
+              </div>
+              <p v-if="playerStep && stepIndex < playerItem.step_count - 1" class="hint">
+                Next: {{ playerItem.steps[stepIndex + 1]?.claim }}
+              </p>
+            </div>
+            <div v-if="showAll" class="steps-list">
+              <div class="block-head"><span class="micro">All steps</span><span class="count mono">{{ playerItem.step_count }}</span></div>
+              <button
+                v-for="item in playerItem.steps"
+                :key="item.index"
+                type="button"
+                :class="{ current: item.index - 1 === stepIndex }"
+                @click="stepIndex = item.index - 1"
+              >
+                <span class="n mono">{{ item.index }}</span>
+                <span>{{ item.claim }}</span>
+                <span class="s">{{ item.index - 1 === stepIndex ? "←" : "✓" }}</span>
+              </button>
+            </div>
+          </template>
+        </section>
+
+        <section v-show="tab === 'deck'" class="panel" role="tabpanel">
+          <div class="block-head">
+            <span class="micro">Step deck · {{ pageData?.section_number ?? "—" }}</span>
+            <span class="count mono">{{ coverageText(sectionId ?? "") }}</span>
+          </div>
+          <div v-if="deckLoading" class="message">Loading deck</div>
+          <div v-else-if="deckError" class="message">{{ deckError }}</div>
+          <div v-else-if="!sectionId" class="message">Open a page inside a section</div>
+          <div v-else-if="!deckSectionData?.items.length" class="message">No worked examples in this section</div>
+          <div v-else class="deck">
+            <button
+              v-for="item in deckSectionData.items"
+              :key="item.id"
+              type="button"
+              class="card"
+              :class="{ refused: item.badge === 'refused' }"
+              @click="openDeckItem(item)"
+            >
+              <span class="lab">{{ item.label }}</span>
+              <span class="meta mono">{{ item.badge === "refused" ? "refused" : `${item.step_count} steps` }}</span>
+              <span class="name">{{ item.statement }}</span>
+              <span v-if="item.badge === 'refused'" class="why">Refused: {{ item.reason }}</span>
+            </button>
+          </div>
+          <div class="build">
+            <div class="meta">
+              <span>
+                Build book ·
+                {{ buildResult ? `${buildResult.done} / ${buildResult.total} sections` : "cached deck" }}
+              </span>
+              <span class="mono">{{ buildPct }}%</span>
+            </div>
+            <div class="bar"><i :style="{ width: `${buildPct}%` }"></i></div>
+            <button type="button" class="ghost" :disabled="building" @click="buildBook">
+              {{ building ? "Building" : "Build book" }}
             </button>
           </div>
         </section>
@@ -876,9 +1405,10 @@ onBeforeUnmount(() => {
 .brand span { color: var(--accent); }
 .book-title { font-size: var(--text-chrome); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .badge { font-size: var(--text-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: var(--line) solid var(--accent); border-radius: var(--radius-sm); padding: 0 var(--space-1); height: var(--space-3); display: inline-flex; align-items: center; }
-.search { flex: 1; max-width: 280px; height: var(--row); display: flex; align-items: center; gap: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); padding: 0 var(--gutter); }
-.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--text-chrome); }
-.search kbd { font-size: var(--text-micro); color: var(--ink-secondary); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+.locate { flex: 1; max-width: 330px; height: var(--row); display: flex; align-items: center; gap: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); padding: 0 var(--gutter); }
+.locate .icon { font-size: var(--text-micro); color: var(--ink-secondary); }
+.locate input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--text-chrome); }
+.locate .resolved { display: inline-flex; align-items: center; height: var(--space-4); padding: 0 var(--space-1); border: var(--line) solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); font-size: var(--text-micro); white-space: nowrap; }
 .segment { display: flex; border: var(--line) solid var(--hairline); border-radius: var(--radius-md); overflow: hidden; height: var(--row); }
 .segment button { border: 0; background: transparent; padding: 0 var(--space-3); font-size: var(--text-chrome); color: var(--ink-secondary); }
 .segment button + button { border-left: var(--line) solid var(--hairline); }
@@ -911,9 +1441,14 @@ onBeforeUnmount(() => {
 .toc button:hover { background: var(--surface); }
 .toc button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .toc button .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toc button .p { font-size: var(--text-micro); color: var(--ink-secondary); }
+.toc .sub { display: flex; align-items: center; gap: var(--gutter); }
+.toc .p { font-size: var(--text-micro); color: var(--ink-secondary); }
 .toc button[data-level="2"] .t { padding-left: var(--space-3); }
 .toc button[data-level="3"] .t { padding-left: var(--space-5); color: var(--ink-secondary); }
+.meter { display: inline-flex; height: 6px; }
+.meter i { width: 3px; background: var(--hairline); border-radius: 1px; }
+.meter i.v { background: var(--verified); }
+.meter i.r { background: var(--refused); }
 
 .results { display: flex; flex-direction: column; gap: var(--space-1); }
 .hit { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; padding: var(--gutter); border: var(--line) solid transparent; border-radius: var(--radius-md); background: transparent; text-align: left; }
@@ -931,16 +1466,27 @@ onBeforeUnmount(() => {
 .page-text { margin: 0; padding: var(--space-4); white-space: pre-wrap; font-size: var(--text-body); line-height: 1.7; }
 .pin-layer { position: absolute; inset: 0; pointer-events: none; }
 .pin-layer.armed { pointer-events: auto; cursor: crosshair; }
-.pin { position: absolute; width: var(--space-5); height: var(--space-5); border-radius: 50%; border: var(--line) solid var(--paper); background: var(--accent); color: var(--paper); font: 600 var(--text-micro)/var(--leading-micro) var(--serif); display: grid; place-items: center; box-shadow: 0 var(--space-1) var(--space-2) oklch(0.25 0.01 80 / 0.25); cursor: pointer; }
+.pin { position: absolute; width: var(--space-5); height: var(--space-5); border-radius: 50%; border: var(--line) solid var(--paper); background: var(--accent); color: var(--paper); font: 600 var(--text-micro)/var(--leading-micro) var(--serif); display: grid; place-items: center; box-shadow: 0 var(--space-1) var(--space-2) oklch(0.25 0.01 80 / 0.25); cursor: pointer; pointer-events: auto; }
 .pin.note { background: var(--ink); }
 .pin.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.line-layer { position: absolute; inset: 0; pointer-events: none; }
+.line-layer.armed { pointer-events: auto; cursor: text; user-select: none; }
+.line-box { position: absolute; border-radius: var(--radius-sm); }
+.line-layer.armed .line-box:hover { background: var(--accent-soft); }
+.line-box.selected { background: var(--accent-soft); box-shadow: inset var(--line) 0 0 var(--accent); }
+.line-box.ring { outline: 2px solid var(--accent); outline-offset: 1px; animation: ring 2s var(--ease); }
+@keyframes ring { 0% { outline-color: var(--refused); } 40% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+.askbar { border-top: var(--line) solid var(--accent); background: var(--raised); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.askbar .row1, .askbar .row2 { display: flex; align-items: center; gap: var(--gutter); min-width: 0; }
+.askbar .quote { flex: 1; min-width: 0; font-size: var(--text-micro); line-height: var(--leading-micro); padding: 0 var(--gutter); height: var(--space-5); display: flex; align-items: center; background: var(--surface); border-left: var(--line) solid var(--accent); color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.askline { flex: 1; display: flex; align-items: center; gap: var(--gutter); border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--paper); padding: 0 var(--gutter); height: var(--space-6); }
+.askline input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--text-chrome); }
 .stage-foot { display: flex; justify-content: space-between; gap: var(--gutter); font-size: var(--text-micro); color: var(--ink-secondary); }
 
 .tabs { display: flex; gap: var(--space-1); border-bottom: var(--line) solid var(--hairline); }
 .tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; padding: var(--gutter) var(--space-2); font-size: var(--text-chrome); color: var(--ink-secondary); }
 .tabs button.active { border-bottom-color: var(--accent); color: var(--accent); }
 .panel { display: flex; flex-direction: column; gap: var(--space-3); }
-.panel[style*="display: none"] { display: none; }
 .hint { font-size: var(--text-chrome); color: var(--ink-secondary); line-height: var(--leading-chrome); margin: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .chip { height: var(--space-5); padding: 0 var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-micro); color: var(--ink-secondary); }
@@ -948,8 +1494,12 @@ onBeforeUnmount(() => {
 textarea { width: 100%; border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); padding: var(--gutter); font-size: var(--text-chrome); line-height: var(--leading-chrome); resize: vertical; }
 label.field { display: flex; flex-direction: column; gap: var(--space-1); }
 .row { display: flex; align-items: center; gap: var(--gutter); }
+.row .spacer { flex: 1; }
 .primary { height: var(--row); padding: 0 var(--space-4); border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--accent); color: var(--paper); font-size: var(--text-chrome); }
 .primary:hover { filter: brightness(1.08); }
+.navbtn { height: var(--space-5); padding: 0 var(--space-2); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-micro); color: var(--ink-secondary); }
+.navbtn.primary2 { border-color: var(--accent); color: var(--accent); }
+.divider { height: var(--line); background: var(--hairline); }
 .answer { border: var(--line) solid var(--verified); border-radius: var(--radius-md); background: var(--verified-soft); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
 .answer.refused { border-color: var(--refused); background: var(--refused-soft); }
 .answer .res { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gutter); }
@@ -958,6 +1508,48 @@ label.field { display: flex; flex-direction: column; gap: var(--space-1); }
 .step { display: grid; grid-template-columns: var(--space-4) 1fr; gap: var(--gutter); font-size: var(--text-chrome); line-height: var(--leading-chrome); }
 .step .n { color: var(--verified); font-size: var(--text-micro); }
 .answer.refused .step .n { color: var(--refused); }
+.answer-card { border: var(--line) solid var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.answer-card .head { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); }
+.answer-card .head .label { font-size: var(--text-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.answer-card .a { font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.answer-card .src { font-size: var(--text-micro); color: var(--ink-secondary); }
+.answer-card .acts { display: flex; gap: var(--space-1); }
+.player { border: var(--line) solid var(--verified); border-radius: var(--radius-md); background: var(--verified-soft); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.player .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gutter); }
+.player .head .label { font-size: var(--text-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--verified); }
+.player .title { font: 600 var(--text-chrome)/var(--leading-chrome) var(--serif); }
+.player .count { font: 600 var(--text-display)/var(--leading-display) var(--serif); color: var(--verified); }
+.player .count small { font: 400 var(--text-chrome)/var(--leading-chrome) -apple-system, sans-serif; color: var(--ink-secondary); }
+.player .claim { font: 600 var(--text-body)/var(--leading-body) var(--serif); }
+.player .check { font-size: var(--text-chrome); line-height: var(--leading-chrome); color: var(--ink-secondary); }
+.player .check .tool { font-size: var(--text-micro); border: var(--line) solid var(--hairline); border-radius: var(--radius-sm); padding: 0 var(--space-1); color: var(--ink-secondary); }
+.dots { display: flex; gap: var(--space-1); }
+.dots i { flex: 1; height: 3px; background: var(--hairline); border-radius: 1px; }
+.dots i.done { background: var(--verified); }
+.dots i.now { background: var(--accent); }
+.steps-list { display: flex; flex-direction: column; gap: var(--space-1); }
+.steps-list button { display: grid; grid-template-columns: var(--space-4) 1fr auto; gap: var(--gutter); align-items: center; min-height: var(--space-6); padding: 0 var(--gutter); border: var(--line) solid transparent; border-radius: var(--radius-md); background: transparent; text-align: left; font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.steps-list button:hover { background: var(--surface); }
+.steps-list button.current { background: var(--accent-soft); border-color: var(--accent); }
+.steps-list .n { font-size: var(--text-micro); color: var(--ink-secondary); }
+.steps-list .s { font-size: var(--text-micro); color: var(--verified); }
+.steps-list button.current .s { color: var(--accent); }
+
+.deck { display: flex; flex-direction: column; gap: var(--gutter); }
+.card { display: grid; grid-template-columns: 1fr auto; gap: var(--gutter); align-items: baseline; padding: var(--gutter); border: var(--line) solid var(--hairline); border-radius: var(--radius-md); background: var(--raised); text-align: left; }
+.card:hover { border-color: var(--accent); }
+.card.active { border-color: var(--accent); background: var(--accent-soft); }
+.card .lab { font-size: var(--text-micro); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-secondary); }
+.card .name { font-size: var(--text-chrome); line-height: var(--leading-chrome); }
+.card .meta { font-size: var(--text-micro); color: var(--ink-secondary); white-space: nowrap; }
+.card.refused { border-color: var(--refused); background: var(--refused-soft); }
+.card.refused .meta { color: var(--refused); }
+.card .why { grid-column: 1 / -1; font-size: var(--text-micro); color: var(--refused); line-height: var(--leading-micro); }
+.build { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); border-top: var(--line) solid var(--hairline); }
+.build .bar { height: 3px; background: var(--hairline); border-radius: 1px; overflow: hidden; }
+.build .bar i { display: block; height: 100%; background: var(--accent); }
+.build .meta { display: flex; justify-content: space-between; font-size: var(--text-micro); color: var(--ink-secondary); }
+
 .spot-list { display: flex; flex-direction: column; gap: var(--space-1); border-top: var(--line) solid var(--hairline); padding-top: var(--space-2); }
 .spot-row { display: flex; align-items: center; gap: var(--gutter); min-height: var(--row); padding: 0 var(--gutter); border: var(--line) solid transparent; border-radius: var(--radius-md); background: transparent; text-align: left; font-size: var(--text-chrome); }
 .spot-row:hover { background: var(--surface); }
@@ -981,7 +1573,7 @@ label.field { display: flex; flex-direction: column; gap: var(--space-1); }
 }
 @media (max-width: 760px) {
   .topbar { height: auto; min-height: var(--space-7); flex-wrap: wrap; padding: var(--space-2) var(--space-3); }
-  .search { order: 10; max-width: none; flex-basis: 100%; }
+  .locate { order: 10; max-width: none; flex-basis: 100%; }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .rail { order: 2; }
 }

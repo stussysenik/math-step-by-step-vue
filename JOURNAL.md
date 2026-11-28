@@ -207,3 +207,33 @@ and keeps coverage honest.
 - Engine suite green at 69 passed; web slice and full gate still pending.
 
 No push, PR or reviewer reply — publishing stays owner-gated.
+
+## 2026-11-28 — ask, locate, steps: web slice and visual proof
+
+Owner said "build those"; the web slice landed on top of the engine slices.
+
+- `ReaderView.vue` carries five tabs — `Study | Steps | Deck | Tutor |
+  Progress` — and one `locating` ref drives both the locate bar and the ask
+  composer. `solve()` returns `SolveResponse | null` so the composer opens the
+  player without depending on a narrowed ref.
+- Point mode drags across line boxes to select a range. `FIND · TEXT` resolves
+  references into hit rows with coverage meters; clicking a hit rings the exact
+  line on the page. The deck tab loads lazily per section and a manual
+  `Build book` fills the cache.
+- Deep links were broken: a `bookId` watcher reset `page = 1`, so `?page=41`
+  opened page 1. Removed the reset and added `openBook(id)` for shelf switches,
+  which resets the page only on an actual book change.
+- Missing line maps answer `available: false`; the stage foot offers a PDF
+  re-import instead of showing a silently misaligned overlay.
+
+Gate rerun after the final edit: `pnpm verify` exit 0 — 4 typechecks, web
+build, 69 engine tests, `Grid check PASS`. Live replay through Hono 8788:
+page-41 lines 200 with 85 boxes, locate 200 with 21 hits, deck 200 with 134
+sections / 579 examples; build 200 with 579 done. Section `toc-031` shows
+13 resolved cards — 1 verified, 12 honest refusals.
+
+Visual proof from the real surface at 1440x900 in `mss-reader-proof-final/`:
+`01-light-base.png`, `02-locate-hit.png`, `03-hit-ring.png`,
+`04-ask-composer.png`, `05-deck-cards.png`, `06-steps-player.png`,
+`07-dark.png`. Both themes read against the same book. No push, PR or
+reviewer reply — publishing stays owner-gated; this change commits locally.

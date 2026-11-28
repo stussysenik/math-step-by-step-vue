@@ -1,14 +1,19 @@
 import type {
   Annotation,
+  BookLines,
   BookListItem,
   BookMeta,
   BookPage,
   CheckResponse,
+  DeckBuild,
+  DeckCoverage,
+  DeckSection,
   EventBatch,
   EventItem,
   EventReceipt,
   LearnerContext,
   LearnerState,
+  LocateResponse,
   Mode,
   Problem,
   Prompt,
@@ -67,6 +72,32 @@ export const api = {
     request<{ items: SearchHit[] }>(
       `/book/search?q=${encodeURIComponent(query)}${book ? `&book=${encodeURIComponent(book)}` : ""}`,
     ),
+
+  bookLines: (page: number, book?: string) =>
+    request<BookLines>(
+      `/book/page/${page}/lines${book ? `?book=${encodeURIComponent(book)}` : ""}`,
+    ),
+
+  locate: (query: string, book?: string) =>
+    request<LocateResponse>(
+      `/book/locate?q=${encodeURIComponent(query)}${book ? `&book=${encodeURIComponent(book)}` : ""}`,
+    ),
+
+  deckCoverage: (book?: string) =>
+    request<{ sections: DeckCoverage[] }>(
+      `/book/steps${book ? `?book=${encodeURIComponent(book)}` : ""}`,
+    ),
+
+  deckSection: (section: string, book?: string) =>
+    request<DeckSection>(
+      `/book/steps/${encodeURIComponent(section)}${book ? `?book=${encodeURIComponent(book)}` : ""}`,
+    ),
+
+  deckBuild: (book?: string, section?: string) =>
+    jsonPost<DeckBuild>("/book/steps/build", {
+      ...(book ? { book } : {}),
+      ...(section ? { section } : {}),
+    }),
 
   pageImage: (page: number, book?: string) =>
     `${BASE}/book/page/${page}.png${book ? `?book=${encodeURIComponent(book)}` : ""}`,

@@ -18,6 +18,9 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Portable design system live — `packages/design-system` plus root `DESIGN.md`; web migrated onto tokens
 - `pnpm verify` green after migration — 4 typechecks, web build, 68 engine tests, grid check
 - Fresh Chrome screenshots of all four routes captured post-migration; solver shows `3*x + 5 = 11` → `2`, 4 verified steps
+- Ask, locate and steps live in the reader: point selection, locate hits with rings, step player, lazy decks, coverage meters
+- `pnpm verify` green after the final deep-link fix — 4 typechecks, web build, 69 engine tests, grid check
+- Seven 1440x900 screenshots from the live surface, light and dark, in `mss-reader-proof-final/`
 
 ### Approved reader build — owner yes 2026-11-28
 
@@ -63,3 +66,5 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Reader 6: console cleanup + local commit — favicon, named fields; console has only Vite debug
 - 2026-11-28 — done — Ask 1: textmap line forge + lines route — `uv run pytest -q` 69 passed
 - 2026-11-28 — done — Ask 2: locator + lazy step deck engine routes — `uv run pytest -q` 69 passed
+- 2026-11-28 — done — Ask 3: web reader point, locate, steps, decks — `pnpm verify` exit 0, Hono replay 200
+- 2026-11-28 — done — Ask 4: deep-link page fix + visual proof — `?page=41` opens p41, seven screenshots light and dark
