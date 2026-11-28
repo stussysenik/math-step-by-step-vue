@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import type {
   Annotation,
@@ -23,7 +23,7 @@ import type {
   Step,
 } from "contracts";
 import { api } from "../api.ts";
-import { buildTranscript, transcriptToText } from "../lib/transcript.ts";
+import { buildTranscript, transcriptToText, type SourceEntry } from "../lib/transcript.ts";
 import { flushEvents, session, track } from "../session.ts";
 
 type ShelfState = "loading" | "empty" | "content" | "error";
@@ -89,6 +89,7 @@ const didSearch = ref(false);
 const study = ref<StudyMode>("point");
 const tab = ref<Tab>("study");
 const readerView = ref<ReaderView>("page");
+const workRef = ref<HTMLElement | null>(null);
 const zoom = ref(1);
 
 const lineMap = ref<BookLines | null>(null);
@@ -136,6 +137,7 @@ const learnerContext = ref<LearnerContext | null>(null);
 const toastText = ref("");
 let toastTimer: number | undefined;
 const copyTrace = ref("");
+const pageTrace = ref("");
 
 const pageSpots = computed(() =>
   annotations.value.filter((spot) => spot.page === page.value),
@@ -316,6 +318,7 @@ async function loadPage(): Promise<void> {
   selectedLines.value = [];
   composerOpen.value = false;
   ringLineId.value = null;
+  pageTrace.value = "";
   try {
     pageData.value = await api.bookPage(page.value, bookId.value);
     lineMap.value = await api.bookLines(page.value, bookId.value).catch(() => null);
@@ -429,6 +432,19 @@ function flashRing(lineId: string): void {
   ringLineId.value = lineId;
   if (ringTimer !== undefined) clearTimeout(ringTimer);
   ringTimer = window.setTimeout(() => (ringLineId.value = null), 2000);
+}
+
+function showOnPage(entry: SourceEntry): void {
+  readerView.value = "page";
+  void nextTick(() => {
+    workRef.value?.closest("main.view")?.scrollTo({ top: 0 });
+  });
+  if (!lineMap.value?.available) {
+    pageTrace.value = "Line view unavailable";
+    return;
+  }
+  flashRing(entry.id);
+  pageTrace.value = `Ringed ${entry.ref}`;
 }
 
 async function pinSpot(event: MouseEvent): Promise<void> {
@@ -966,7 +982,7 @@ onBeforeUnmount(() => {
         </section>
       </aside>
 
-      <main class="work">
+      <main ref="workRef" class="work">
         <div class="stage-head">
           <span class="section-title">{{ pageData?.section ?? "Reader" }}</span>
           <div class="head-right">
@@ -1015,7 +1031,17 @@ onBeforeUnmount(() => {
               class="entry"
               :class="{ note: entry.kind === 'note' }"
             >
-              <div class="ref mono">{{ entry.ref }}</div>
+              <button
+                v-if="entry.kind === 'source'"
+                type="button"
+                class="ref mono"
+                :title="`Show on page · ${entry.ref}`"
+                :aria-label="`Show on page, ${entry.ref}`"
+                @click="showOnPage(entry)"
+              >
+                {{ entry.ref }} <span class="ref-arrow" aria-hidden="true">↗</span>
+              </button>
+              <div v-else class="ref mono">{{ entry.ref }}</div>
               <div class="entry-body">
                 <div class="role">{{ entry.kind === "note" ? "NOTE" : "SOURCE" }}</div>
                 <template v-if="entry.kind === 'source'">
@@ -1138,7 +1164,9 @@ onBeforeUnmount(() => {
                 : "Import the PDF again to enable pointing"
             }}
           </span>
-          <span class="mono">local forge · 150 dpi</span>
+          <span class="mono" aria-live="polite">
+            {{ pageTrace || "local forge · 150 dpi" }}
+          </span>
         </div>
       </main>
 
@@ -1551,6 +1579,10 @@ onBeforeUnmount(() => {
 .stream { display: block; }
 .entry { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) 0; border-bottom: var(--line) solid var(--hairline); }
 .ref { font-size: var(--text-micro); line-height: var(--leading-micro); color: var(--ink-tertiary); text-align: right; padding-top: var(--line); }
+button.ref { width: 100%; border: 0; padding: var(--line) 0 0; background: transparent; cursor: pointer; }
+.ref-arrow { opacity: 0; transition: opacity var(--dur) var(--ease); }
+button.ref:hover, button.ref:focus-visible { color: var(--accent); }
+button.ref:hover .ref-arrow, button.ref:focus-visible .ref-arrow { opacity: 1; }
 .role { font-size: var(--text-micro); line-height: var(--leading-micro); letter-spacing: 0.08em; color: var(--ink-tertiary); margin-bottom: var(--space-1); }
 .body { font-size: var(--text-body); line-height: var(--leading-body); color: var(--ink); }
 .heading { font-weight: 600; letter-spacing: 0.01em; }
