@@ -31,6 +31,7 @@ and dated. A tick is a claim — only tick what a verified command printed.
 - Live proof: `prod-light.png` and `prod-dark.png` in `docs/mocks/2026-11-28-reader-transcript/`; same view, console clean, `Copied` trace
 - Show on page live: 24 `SOURCE` refs jump to the printed line; hover-only `↗`, ring, scroll reset, polite trace — `pnpm verify` green (4 typechecks, build, web 8/8, engine 69, grid PASS)
 - Live proof: four 1440x900 shots, both themes, in `docs/mocks/2026-11-28-transcript-show-on-page/`; console clean
+- Mobile responsive: 44px coarse-pointer targets, 480px shell/reader compaction, safe-area insets; zero overflow and zero sub-44px targets at 320–1440 in both themes
 
 ### Reader transcript — proposed 2026-11-28
 
@@ -122,3 +123,6 @@ the mock were fixtures; production reads engine output and learner events.
 - 2026-11-28 — done — Reader transcript 4: gate + live proof — `pnpm verify` exit 0, `SOURCE 24 · NOTE 0`, `Copied`, console clean
 - 2026-11-28 — done — Reader transcript 5: local commits `6bc5806`, `c30f605` — no push, PR or reviewer reply
 - 2026-11-28 — done — Show on page: hover/focus refs, ring, scroll reset, trace — `pnpm verify` exit 0, both-theme replay, console clean
+- 2026-11-28 — done — Mobile 1: `--touch` token + coarse-pointer targets in shell, theme, solver, reader — `pnpm verify` exit 0
+- 2026-11-28 — done — Mobile 2: 480px shell/reader compaction, folio nowrap, safe-area insets — live replay 320–1440, both themes
+- 2026-11-28 — done — Mobile 3: visual proof + console — 320/375 shots light and dark, zero errors/warnings, local commit only

@@ -453,4 +453,11 @@ onMounted(() => {
     order: 2;
   }
 }
+
+@media (pointer: coarse) {
+  .solve,
+  .input {
+    min-height: var(--touch);
+  }
+}
 </style>

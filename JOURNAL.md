@@ -402,3 +402,38 @@ and the trace serves the accessibility tree. Two pre-Vue matrix rows were
 reconciled in `design.md`, not rewritten.
 
 Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.
+
+## 2026-11-28 — mobile responsiveness
+
+Owner asked for every breakpoint to work on mobile, including touch input. The
+existing breakpoints were kept (1080/720 in solver, library and study; 1180/760
+in reader). The fix is content- and input-driven, not a desktop scale-down.
+
+- `packages/design-system/src/tokens.css` adds `--touch: 44px`; `theme.css`
+  maps `--row` onto it only on coarse pointers, so dense chrome keeps its
+  desktop value and grows to a real target on touch.
+- `App.vue` compacts the four surface tabs at 480px and adds safe-area padding
+  on all four edges; `index.html` sets `viewport-fit=cover` so the insets
+  resolve. The nav tool and tabs take the 44px minimum on coarse pointers.
+- `ReaderView.vue` wraps `.stage-head` at 480px so both `Page | Transcript`
+  labels stay whole — `Transcript` clipped to `Transc` at 320px. `.folio` is
+  nowrap, the desktop-only `⌘K` badge hides on touch, and ref buttons, segment
+  and tab buttons, chips, ghost buttons and the locate input get 44px height.
+  Chips and icon buttons also get a 44px minimum width so flex shrink cannot
+  take them below it. The hover-only `↗` stays visible when `hover: none`.
+- `SolverView.vue` gives the solve button and input the same touch minimum.
+  Library and Study were audited and needed no change.
+
+`pnpm verify` exit 0 — 4 typechecks, web build, web:test 8/8, engine 69,
+`Grid check PASS`. Live replay with Chrome touch emulation at 320, 375, 414,
+640, 720, 768, 1024, 1080, 1180 and 1440 on `/solve`, `/reader?page=42`,
+`/library` and `/study`, in both app themes: document overflow 0 on every
+combination and zero interactive targets under 44px. The only out-of-bounds
+nodes at 320px are the Vue DevTools overlay, not app UI.
+
+Real-surface screenshots at 320 and 375 in light and dark were captured in the
+opencode temp dir. The app theme is reactive state on `<html data-theme>`; OS
+colour scheme emulation leaves it light, so dark proof comes from the in-app
+toggle. Console: zero errors, zero warnings.
+
+Local commit only. No push, PR or reviewer reply — publishing stays owner-gated.

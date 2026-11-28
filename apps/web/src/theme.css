@@ -53,3 +53,10 @@ a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Touch needs a larger target than the dense chrome row. */
+@media (pointer: coarse) {
+  :root {
+    --row: var(--touch);
+  }
+}

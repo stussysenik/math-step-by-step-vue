@@ -45,6 +45,8 @@ const tabs = [
   display: flex;
   flex-direction: column;
   height: 100%;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .top {
@@ -52,7 +54,7 @@ const tabs = [
   align-items: center;
   justify-content: space-between;
   flex: none;
-  padding: var(--space-4) var(--space-6);
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-6) var(--space-4);
   border-bottom: 1px solid var(--hairline);
   background: var(--paper);
 }
@@ -110,5 +112,23 @@ const tabs = [
   flex: 1;
   min-height: 0;
   overflow: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (max-width: 480px) {
+  .surfaces {
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (pointer: coarse) {
+  .tool {
+    min-height: var(--touch);
+  }
+
+  .surface {
+    min-width: var(--touch);
+  }
 }
 </style>
